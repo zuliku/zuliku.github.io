@@ -21,7 +21,7 @@
     const start=isDark?[125,160,218]:[92,126,166];
     signal=Array.from({length:64},(_,k)=>{
       const a=k/63,amt=smooth((a-.14)/.5);
-      const channel=start.map((c,j)=>Math.round(c+(tint[j]+(isDark?9:0)-c)*amt));
+      const channel=start.map((c,j)=>Math.round(clamp(c+(tint[j]+(isDark?9:0)-c)*amt,0,255)));
       const alpha=clamp(.075+a*(isDark?.90:.84));
       rgb[k]=channel[0]+(channel[1]<<8)+(channel[2]<<16);
       opacity[k]=Math.round(alpha*255);
