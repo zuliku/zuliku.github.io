@@ -141,12 +141,12 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
 /* Scene reader */
 @font-face{font-family:InkSecond;src:url(fonts/moji-2.woff2) format('woff2');font-display:swap}
 @font-face{font-family:InkThird;src:url(fonts/moji-3.woff2) format('woff2');font-display:swap}
-#detail{--radius:clamp(19px,1.9vw,37px);background:none;padding:clamp(12px,3svh,52px) 4vw 6svh;scroll-padding-top:85px;max-height:100dvh}
+#detail{--radius:clamp(19px,1.9vw,37px);--detail-top:clamp(12px,3svh,52px);background:none;padding:var(--detail-top) 4vw 6svh;scroll-padding-top:85px;max-height:100dvh}
 #detail::backdrop{background:#121418ac;backdrop-filter:blur(18px) saturate(.77)}
 #detail .shell{width:min(100%,1240px);padding:0 0 1px;background:var(--surface);border-radius:var(--radius);box-shadow:0 18px 160px #0002}
 .pin,.projectHead,.pageNav,.viewBar,.chooseMedia,.mediaTools,.kicker,.stillCaption,.bodycopy .next,.rates,.rates>div,.handActions,.swatches,.handTitle,.photoCaption,.contactStrip{display:flex;align-items:center}
 .pin,.viewBar,.stillCaption,.rates,.handTitle,.photoCaption{justify-content:space-between}
-#detail .pin{height:auto;min-height:72px;position:sticky;isolation:isolate;top:0;z-index:5;padding:13px clamp(18px,2.35vw,36px);gap:14px;background:var(--surface);border-radius:var(--radius) var(--radius) 0 0}
+#detail .pin{height:auto;min-height:72px;position:sticky;isolation:isolate;top:calc(-1 * var(--detail-top));z-index:5;padding:13px clamp(18px,2.35vw,36px);gap:14px;background:var(--surface);border-radius:var(--radius) var(--radius) 0 0}
 .projectHead{gap:21px;min-width:0}
 #position,.stillCaption span,#shotNo,.rates output{color:var(--soft);font:550 13px/1.35 Space,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #detailTitle{font-size:clamp(19px,1.7vw,29px);font-weight:680;letter-spacing:-.04em;color:var(--ink);line-height:1.3;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
@@ -272,7 +272,7 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
 .handActions .icon{width:16px;height:16px}
 .handActions :is(a,button):hover{background:#3b5643;color:white}
 @media(max-width:940px){
- #detail{padding:14px 2.3vw 30px}.pin{min-height:64px}
+ #detail{--detail-top:14px;padding:var(--detail-top) 2.3vw 30px}.pin{min-height:64px}
  #viewer[data-mode=live] .player{height:clamp(470px,64svh,680px)}
  #viewer[data-id=nova][data-mode=live] .player{height:min(73svh,680px)}
  .copyColumns{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -284,7 +284,7 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
  .reel{padding:10px 13px}
 }
 @media(max-width:710px){
- #detail{padding:0}
+ #detail{--detail-top:0px;padding:0}
  #detail .shell{width:100%;border-radius:0;min-height:100dvh}
  #detail .pin{min-height:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) 16px 9px;gap:8px}
  #detailTitle{white-space:normal;font-size:17px;line-height:1.26}
@@ -331,7 +331,7 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
  .swatches,.handActions{gap:8px}.swatches button{width:20px;height:20px}
 }
 @media(orientation:landscape) and (max-height:550px){
- #detail{padding:0}#detail .shell{border-radius:0}#detail .pin{padding:8px 16px;min-height:0;border-radius:0}
+ #detail{--detail-top:0px;padding:0}#detail .shell{border-radius:0}#detail .pin{padding:8px 16px;min-height:0;border-radius:0}
  #detailTitle{font-size:16px}.pageNav button,.mediaTools :is(button,a){width:32px;height:32px}
  .viewBar{padding:0 0 6px}.selectScene{padding:6px 12px;font-size:12px}
  #viewer .player:has(iframe){height:max(270px,calc(100dvh - 99px))!important}
