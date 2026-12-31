@@ -21,10 +21,11 @@
  window.creation=function(canvas){
    const g=canvas.getContext('2d',{alpha:true});
    if(!g)throw new Error('Canvas unavailable');
-   let W=0,H=0,S=1,pts=[],frame=[],last=0,yaw=0,pitch=0,pointer={x:0,y:0,power:0},waves=[],colors=[],isDark=null;
+   const calm=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+   let W=0,H=0,S=1,pts=[],frame=[],last=0,yaw=0,pitch=0,pointer={x:0,y:0,power:0,vx:0,vy:0,on:false},waves=[],colors=[],isDark=null;
    function resize(w,h){
      W=canvas.width=w;H=canvas.height=h;S=min(w/3.39,h/2.88);
-     pts=[];frame=[];waves=[];last=0;pointer.power=0;
+     pts=[];frame=[];waves=[];last=0;pointer={x:0,y:0,power:0,vx:0,vy:0,on:false};
      const logical=canvas.clientWidth||w,cols=logical<450?31:39,rows=logical<450?25:31;
      const step=2.70/(cols-1),vstep=2.16/(rows-1);
      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
@@ -40,19 +41,30 @@
      for(const p of pts)frame.push({p,x:0,y:0,z:0,r:0,light:0,alpha:0});
    }
    function burst(t,x,y){
-     if(!W||!H||!Number.isFinite(x+y+t))return;
+     if(!W||!H||calm?.matches||!Number.isFinite(x+y+t))return;
      waves.push({t,x,y});
      if(waves.length>5)waves.shift();
    }
    function draw(t,mx,my,dark){
      if(!W||!H)return;
-     const elapsed=last?t-last:0,dt=clamp(elapsed,0,.085);last=t;
+     const staticView=!!calm?.matches;
+     if(staticView){
+       t=1.5;mx=my=-1000;waves=[];pointer.power=pointer.vx=pointer.vy=0;pointer.on=false;
+       for(const p of pts)p.dx=p.dy=p.vx=p.vy=0;
+     }
+     const elapsed=last&&!staticView?t-last:0,dt=clamp(elapsed,0,.085);last=t;
      const step=dt?clamp(dt*60,.1,2.5):0;
      // Clamp absent pointers, use a damped local response instead of hard jumps.
      const live=mx>=0&&my>=0&&mx<W&&my<H;
      const target=live?1:0,blend=1-exp(-dt*8.3);
      pointer.power+=(target-pointer.power)*blend;
-     if(live){pointer.x+=(mx-pointer.x)*(1-exp(-dt*14));pointer.y+=(my-pointer.y)*(1-exp(-dt*14))}
+     if(live){
+       if(!pointer.on){pointer.x=mx;pointer.y=my;pointer.vx=pointer.vy=0}
+       const px=pointer.x,py=pointer.y;
+       pointer.x+=(mx-pointer.x)*(1-exp(-dt*14));pointer.y+=(my-pointer.y)*(1-exp(-dt*14));
+       if(dt){const velocity=1-exp(-dt*9);pointer.vx+=(clamp((pointer.x-px)/dt,-S*.95,S*.95)-pointer.vx)*velocity;pointer.vy+=(clamp((pointer.y-py)/dt,-S*.95,S*.95)-pointer.vy)*velocity}
+     }else{pointer.vx*=exp(-dt*7);pointer.vy*=exp(-dt*7)}
+     pointer.on=live;
      const gy=.34+sin(t*.36)*.14+(live?(mx/W-.5)*.14:0);
      const gx=-.34+cos(t*.31)*.072+(live?(my/H-.5)*.11:0);
      yaw+= (gy-yaw)*(1-exp(-dt*3.8));
@@ -82,6 +94,8 @@
            tx+=dx/d*force;ty+=dy/d*force;
            // Tiny curl keeps neighboring cells from collapsing into a hard ring.
            tx-=dy/d*reach*.095*a;ty+=dx/d*reach*.095*a;
+           // A very small, damped wake follows fast horizontal or vertical gestures.
+           tx+=pointer.vx*.037*a;ty+=pointer.vy*.037*a;
            energy+=a*.79;
          }
        }

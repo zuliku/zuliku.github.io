@@ -31,7 +31,7 @@
   function resize(){
    width=root.clientWidth;height=root.clientHeight;
    if(!width||!height)return;
-   pixel=Math.min(devicePixelRatio||1,width<650?2:1.6,Math.sqrt(3000000/(width*height)));
+   pixel=Math.min(devicePixelRatio||1,width<650?1.7:1.6,Math.sqrt(2500000/(width*height)));
    surface.width=Math.round(width*pixel);surface.height=Math.round(height*pixel);
    ctx.setTransform(pixel,0,0,pixel,0,0);
    if(ctx.createImageData&&ctx.putImageData&&new Uint8Array(new Uint32Array([1]).buffer)[0]){
@@ -200,7 +200,7 @@
     request=requestAnimationFrame(tick);
   }
   function point(e){
-    if(reduced.matches||!running||detached)return;
+    if(reduced.matches||!running||detached||e.pointerType==='touch'&&e.type==='pointermove')return;
     const b=root.getBoundingClientRect();
     const a=trail.at(-1);
     if(mouse.on&&(!a||Math.hypot(a.x-mouse.x,a.y-mouse.y)>gap*3)){
@@ -213,6 +213,7 @@
   function away(){if(!mouse.touch)mouse.on=false}
   function ripple(e){
     if(reduced.matches||!running||detached)return;
+    if(e?.target?.closest?.('a,button,input,textarea,select'))return;
     if(e&&Number.isFinite(e.clientX))point(e);
     else{mouse.x=center.x;mouse.y=center.y;mouse.on=false}
     counter++;epoch=performance.now();moving=40;

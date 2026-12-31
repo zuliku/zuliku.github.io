@@ -49,17 +49,18 @@ function pointStudy(){
  const context=echo.getContext('2d'),names=controls.map(b=>b.dataset.scene);
  let active=-1,selected=0,version=0,renderer=null,portControl=null,loaded=false;
  let visible=true,held=false,request=0,animation=0,time=1.5,old=0,cost=0;
- let width=0,height=0,px=-1000,py=-1000,touchUntil=0,drag=null;
+ let width=0,height=0,px=-1000,py=-1000,touchUntil=0,drag=null,stillUntil=0;
  const dark=()=>document.documentElement.dataset.light==='off';
  const playing=()=>!held&&!document.hidden&&visible&&!reduce.matches;
- const inactive=()=>{px=py=-1000;touchUntil=0};
+ const inactive=()=>{if(px>=0)stillUntil=Math.max(stillUntil,performance.now()+550);px=py=-1000;touchUntil=0};
  function draw(){
    if(renderer&&width&&height)renderer.draw(time,px,py,dark());
  }
  function tick(now){
    request=0;if(!playing())return;
    if(now>touchUntil&&touchUntil)inactive();
-   const interval=cost>25?48:cost>15?31:((px>=0||active===0)&&!animation?15:31);
+   const lively=px>=0||now<stillUntil||time<2.25;
+   const interval=cost>25?48:cost>13?31:lively&&!animation?15:31;
    if(!old||now-old>=interval){
      const start=performance.now();
      if(old)time+=Math.min(.075,(now-old)*.001);
@@ -144,7 +145,7 @@ function pointStudy(){
  }
  function burst(x=width*.5,y=height*.5){
    if(!playing())return;
-   renderer?.burst?.(time,x,y);
+   renderer?.burst?.(time,x,y);stillUntil=Math.max(stillUntil,performance.now()+1500);
  }
  function mark(i){
    selected=i;
