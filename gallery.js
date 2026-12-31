@@ -701,12 +701,24 @@ function nextProject(dir){
 }
 const outbound=(url,txt)=>'<a class="primary" href="'+url+'" target="_blank" rel="noopener noreferrer">'+txt+icon('launch')+'</a>';
 // Contact prints belong to the current work: moving focus must not advance the exhibition.
+const stillThumbs={
+ 'latent-desk.png':[960,480],'latent-camera.png':[960,480],'latent-rain.png':[960,480],
+ 'latent-screen.png':[960,480],'latent-cablecar.png':[960,480],'latent-title.png':[960,480],
+ 'hello-type.webp':[1920,480,960],'hello-world.webp':[1920,480,960],
+ 'hello-army.webp':[1920,480,960],'hello-light.webp':[1920,480,960]
+};
+function contactArtwork(img,count){
+ const entry=stillThumbs[img];if(!entry)return '';
+ const [full,...widths]=entry,stem=img.replace(/\.[^.]+$/,'');
+ const sources=widths.map(w=>'assets/still-thumbs/'+stem+'-'+w+'.webp '+w+'w');sources.push(path(img)+' '+full+'w');
+ return ' width="'+full+'" height="'+Math.round(full*9/16)+'" srcset="'+sources.join(', ')+'" sizes="auto, (max-width:710px) 76vw, (max-width:949px) 40vw, '+(count===4?'(max-width:1520px) 21vw, 310px':'(max-width:1520px) 27vw, 400px')+'"';
+}
 function stillIndex(stills){
  if(!stills?.length)return '';
  const sheet=stills.length>=3,pad=n=>String(n).padStart(2,'0');
  const cards=stills.map(([img,caption],i)=>{
    const label=sheet?'<span class="frameLegend"><small class="frameIndex" aria-hidden="true">'+pad(i+1)+'</small><b class="frameName">'+caption+'</b></span>':'<span>'+caption+'</span>';
-   return '<button class="stillLink" data-index="'+i+'"><img loading="lazy" decoding="async" src="'+path(img)+'" alt="">'+label+'</button>';
+   return '<button class="stillLink" data-index="'+i+'"><img loading="lazy" decoding="async" src="'+path(img)+'" alt=""'+contactArtwork(img,stills.length)+'>'+label+'</button>';
  }).join('');
  const rail='<div class="more" role="group" aria-label="选择剧照">'+cards+'</div>';
  return sheet?'<section class="frameSheet" data-count="'+stills.length+'" aria-labelledby="frameHeading"><div class="sheetHeading"><h3 id="frameHeading">剧照</h3><span class="sheetCount" aria-hidden="true">'+pad(stills.length)+'</span></div>'+rail+'</section>':rail;
@@ -868,7 +880,13 @@ function dismiss(){
  const done=()=>{
    detail.classList.remove('leaving');leaving=false;
    if(!detail.open||location.hash!==original)return;
-   if(history.state?.work)history.back();else{history.replaceState(null,'','#work');route();$('#work').scrollIntoView({behavior:'instant'})}
+   if(history.state?.work){history.back();return}
+   history.replaceState(null,'','#work');route();
+   // A shared frame has no previous index scroll position. Reveal its restored
+   // card, not the top of an eleven-work index while keyboard focus is far below.
+   const restored=document.activeElement,card=restored?.closest?.('#collection .item');
+   const filterKey=restored?.closest?.('#filters button');
+   (card||filterKey||$('#work')).scrollIntoView({block:card?'center':filterKey?'nearest':'start',inline:'nearest',behavior:'instant'});
  };
  if(reduce.matches||!detail.animate){done();return}
  leaving=true;detail.classList.add('leaving');
