@@ -247,7 +247,7 @@ window.addEventListener('load',()=>{
  if(window.requestIdleCallback)window.requestIdleCallback(prepareReel,{timeout:2400});else setTimeout(prepareReel,1900);
 },{once:true});
 const cuts=[[0,'latent'],[5.625,'bering'],[8.25,'train'],[13.25,'valley'],[17.75,'hello'],[23.5,'nova'],[26.3541667,'hello']];
-let chapter=-1,pendingSeek=null;
+let chapter=-1,pendingSeek=null,reelEnter=null;
 function cue(forced){
  if(pendingSeek!==null&&!Number.isInteger(forced))return;
  const i=Number.isInteger(forced)?forced:cuts.reduce((n,[start],k)=>montage.currentTime>=start?k:n,0);
@@ -281,14 +281,14 @@ function startReel(){
  clearClip(grid);prepareReel();reelPoster.hidden=false;reelPoster.classList.remove('ready');montage.poster=montage.dataset.poster;pendingSeek=null;reel.showModal();$('#endReel').focus({preventScroll:true});wake();
  montage.src='assets/showreel.mp4';chapter=-1;cue(0);
  montage.play().catch(()=>{});
- animate($('.cinema'),[{transform:'translateY(24px) scale(.97)',opacity:.1},{transform:'none',opacity:1}],510);
+ reelEnter?.cancel?.();reelEnter=animate($('.cinema'),[{opacity:.45},{opacity:1}],330);
 }
 function restoreReelFocus(){
  requestAnimationFrame(()=>{if(!reel.open&&!detail.open&&!location.hash.startsWith('#/work/'))$('#showReel').focus({preventScroll:true})});
 }
 function stopReel(restore=true){
  if(!reel.open)return;
- pendingSeek=null;montage.pause();montage.removeAttribute('src');montage.load();reelPoster.hidden=true;reelPoster.classList.remove('ready');
+ reelEnter?.cancel?.();reelEnter=null;pendingSeek=null;montage.pause();montage.removeAttribute('src');montage.load();reelPoster.hidden=true;reelPoster.classList.remove('ready');
  document.title='zuliku — 叶铭伟的 AI 作品集';
  reel.close();wake();if(restore)restoreReelFocus();
 }
