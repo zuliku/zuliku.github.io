@@ -406,6 +406,9 @@ function letterpress(host){
  const repertoire=new Set(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×—‘’“”…　、。〈〉《》「」『』【】一七万三上下不与世业丛东两个中为主久么义之乐九也乡了事二于云五些产亮亲人亿今从他代以们会伟似但体何作你使停健元先光党入全八公六关其内再写军农冬几出分切创利别到制前力加动化北区十千午南卧原去又及友反发变叠口只可台右叶各合吉同后向吗吧吴呀周命和品哈啊喜四回因国图圣在地墨处夏外多夜大天太她好如子字学它宇安宙定实家对小少就层屋展山屿岁峦工左己已巷希常平年并幸应店度康建开式张当形影很徐得心快怎性总情想意感愿慢成我或所手把拾提政故散数文新方旁无日旦早时明昏星春昨是晚晨晴晶更最月有朋朗望期未本朵机李条来杨林柔样桂桥梦檐次欢欣欧正此步比民气水永江没法波泪活浪海润清渐温游湾满滴漫漾潜点热然照爱片物猫王现珠球理生用由电界白百的皆盈直相看真眶着知石社祝祥福秋种秒程空窗立笔第等类系纪纸纹线组经结给美者而能自色节芦花苇落蒙蓝薄行表西要见解计记设试诞说请谢谷负质资赵起路身轻边过迎运还这进远送通逢遇道那部郭都里重量钻铭锦长问间阳阵阻陈集雨雪零雾面革顺颗题风飘香高鸭黄！％（）＋，－０１２３４５６７８９：；＝？＠～￥");
  host.innerHTML='<div class="writing"><div class="slip"><canvas id="message" width="1440" height="850" role="img" aria-label="手写纸笺预览"></canvas></div><div class="typeControls"><div class="handTitle"><label for="sample" id="sampleLabel">写一张纸笺</label><button id="another">换一句</button></div><textarea maxlength="72" id="sample" rows="3" spellcheck="false" aria-label="输入试写内容"></textarea><div id="glyphHint" aria-live="polite"></div><div class="swatches" role="group" aria-label="墨色">'+colors.map((color,i)=>'<button data-pigment="'+i+'" style="--swatch:'+color+'" aria-label="'+['墨黑','深蓝','松绿','朱砂'][i]+'" aria-pressed="'+(i===0)+'"></button>').join('')+'<label for="em">字号</label><input type="range" id="em" value="86" min="54" max="128" aria-label="字号"></div><div class="handActions"><button id="rewrite">换个写法</button><a id="keep" download="zuliku-note.png" href="#keep">'+icon('saveIcon')+'存为图片</a></div></div></div>';
  const canvas=$('#message'),context=canvas.getContext('2d'),sample=$('#sample'),size=$('#em'),hint=$('#glyphHint');
+ // Keep only one normal-size sheet while this writing desk is open.
+ let paper=null,cachePaper=!!context?.drawImage;
+ function releasePaper(){if(paper){paper.width=paper.height=0;paper=null}}
  const faces=['Ink','InkSecond','InkThird'];
  const swatches=all('[data-pigment]'),forms=[];
  let letters=[],selected=0,card=0,ready=false,pending=false,dead=false;
@@ -436,19 +439,36 @@ function letterpress(host){
    }
    return rows;
  }
+ function paintPaper(c,h){
+   const bg=c.createLinearGradient(0,0,1440,h);bg.addColorStop(0,'#fffdf2');bg.addColorStop(.52,'#fcf8ec');bg.addColorStop(1,'#f8f3e4');
+   c.fillStyle=bg;c.fillRect(0,0,1440,h);
+   let seed=47;
+   for(let i=0;i<32000;i++){
+     seed=seed*16807%2147483647;const x=(seed%1440);
+     seed=seed*16807%2147483647;c.fillStyle=i%2?'#76533209':'#ffffff35';c.fillRect(x,seed%h,2,1);
+   }
+ }
+ function background(h){
+   // Long multiline notes still render at full size; never keep a second oversized bitmap.
+   if(!cachePaper||h>1200){releasePaper();paintPaper(context,h);return}
+   if(!paper||paper.height!==h){
+     if(!paper)paper=document.createElement('canvas');
+     paper.width=1440;paper.height=h;
+     let c;
+     try{c=paper.getContext('2d')}catch{}
+     if(!c){cachePaper=false;releasePaper();paintPaper(context,h);return}
+     paintPaper(c,h);
+   }
+   context.drawImage(paper,0,0);
+ }
  function draw(){
    if(!context?.measureText)return;
    const missing=[...new Set(letters.filter(c=>!repertoire.has(c)&&c.trim()))];
    let q=Number(size.value),rows=flow(q);
    while(q>26&&rows.length*q*1.54>682){q-=2;rows=flow(q)}
-   const h=canvas.height=Math.max(850,Math.ceil(rows.length*q*1.54+195));
-   const bg=context.createLinearGradient(0,0,1440,h);bg.addColorStop(0,'#fffdf2');bg.addColorStop(.52,'#fcf8ec');bg.addColorStop(1,'#f8f3e4');
-   context.fillStyle=bg;context.fillRect(0,0,1440,h);
-   let seed=47;
-   for(let i=0;i<32000;i++){
-     seed=seed*16807%2147483647;const x=(seed%1440);
-     seed=seed*16807%2147483647;context.fillStyle=i%2?'#76533209':'#ffffff35';context.fillRect(x,seed%h,2,1);
-   }
+   const h=Math.max(850,Math.ceil(rows.length*q*1.54+195));
+   if(canvas.height!==h)canvas.height=h;
+   background(h);
    const start=h/2-(rows.length-1)*q*.77+q*.26;
    rows.forEach((line,j)=>{
      const y=start+j*q*1.54;
@@ -469,7 +489,7 @@ function letterpress(host){
  update();
  const enable=()=>{if(!dead){ready=true;draw()}};
  if(document.fonts?.load)Promise.all(faces.map(f=>document.fonts.load('72px '+f,'见字如面'))).then(enable).catch(()=>{enable();hint.textContent='字库加载失败，暂用系统字体。'});else enable();
- unbind.push(()=>{dead=true});
+ unbind.push(()=>{dead=true;releasePaper()});
 }
 
 /* Each work opens in the same stage. Only the active scene is mounted. */
