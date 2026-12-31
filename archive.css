@@ -105,7 +105,7 @@
 .sheetCount{order:1;color:var(--soft)}
 .frameSheet .more{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,1.8vw,27px) clamp(12px,1.25vw,21px)}
 .frameSheet .stillLink{color:var(--ink);border-radius:4px}
-.frameSheet .stillLink img{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:clamp(5px,.55vw,9px);background:var(--paper);transform:none}
+.frameSheet .stillLink img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:clamp(5px,.55vw,9px);background:var(--paper);transform:none}
 .frameSheet .frameLegend{display:grid;grid-template-columns:2ch minmax(0,1fr);align-items:baseline;gap:8px;margin-top:8px}
 .frameIndex{justify-self:start;color:var(--soft);padding-bottom:1px}
 .frameName{font-size:clamp(13px,1.02vw,16px);line-height:1.5;font-weight:520;color:var(--ink);text-wrap:pretty}
