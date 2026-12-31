@@ -11,6 +11,7 @@
   window.initHarbor = function initHarbor(canvas) {
     if (instances.has(canvas)) return instances.get(canvas);
     const c = canvas.getContext('2d',{alpha:false});
+    if(!c)return null;
     canvas.width=960; canvas.height=540;
     c.imageSmoothingEnabled=false;
     const art=Object.create(null);

@@ -5,15 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f5">
 <title>zuliku — 叶铭伟的 AI 作品集</title>
-<meta name="description" content="用相机记下一座城市，用 AI 把它做成游戏。叶铭伟的独立游戏、三维动画、互动网页与软件。">
+<meta name="description" content="叶铭伟和 AI Agent 一起做的游戏、三维动画、互动网站和软件。走进回湾码头、点亮圣诞小镇，也可以留下自己的手写信。">
+<link rel="canonical" href="https://zuliku.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="叶铭伟的 AI 作品集 · zuliku">
+<meta property="og:description" content="走进《潜影》的回湾码头，接住颜文字打来的最后一球，或给想念的人写一张手写纸笺。">
+<meta property="og:url" content="https://zuliku.github.io/">
+<meta property="og:image" content="https://zuliku.github.io/assets/whale.jpg">
+<meta property="og:image:alt" content="叶铭伟的 AI 作品集，蓝色光点组成的鲸鱼跃出海面">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="assets/signature.webp">
-<link rel="icon" type="image/svg+xml" href="camera.svg">
-<link rel="preload" as="image" href="assets/latent-harbor.png">
+<link rel="icon" type="image/svg+xml" href="tide.svg">
+<link rel="preload" as="script" href="tide.js?v=tide4">
 <link rel="preload" as="font" href="fonts/manrope.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=cam1">
-<script src="harbor/harbor.js" defer></script>
-<script src="works.js" defer></script>
-<script src="gallery.js?v=cam1" defer></script>
+<link rel="stylesheet" href="style.css?v=tide4">
+<script>try{if(localStorage.getItem('zuliku-light')==='off')document.documentElement.dataset.light='off'}catch{}</script>
+<link rel="stylesheet" href="studio.css?v=tide4">
+<script src="matrix.js?v=tide4" defer></script>
+<script src="studio.js?v=tide4" defer></script>
+<script src="harbor/harbor.js?v=tide4" defer></script>
+<script src="tide.js?v=tide4" defer></script>
+<script src="works.js?v=tide4" defer></script>
+<script src="gallery.js?v=tide4" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -22,89 +38,110 @@
 <symbol id="list" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20" stroke-width="2"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8Q6 3 7.8 4L20 11q1.7 1 0 2L7.8 20Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></symbol>
-<symbol id="cam" viewBox="0 0 24 24"><path d="M8 6l1.4-2h5.2L16 6h4a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><circle cx="12" cy="13" r="4.25"/><path d="M18.5 9.1h.2"/></symbol>
 <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .95a11.3 11.3 0 0 0-3.57 22.02c.56.1.77-.25.77-.55V20.3c-3.14.68-3.8-1.33-3.8-1.33-.51-1.31-1.25-1.65-1.25-1.65-1.03-.71.08-.69.08-.69 1.13.08 1.73 1.17 1.73 1.17 1.01 1.72 2.64 1.22 3.29.93.1-.73.39-1.23.72-1.52-2.51-.29-5.15-1.26-5.15-5.59 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.44.11-2.99 0 0 .95-.3 3.11 1.16a10.7 10.7 0 0 1 5.66 0c2.16-1.46 3.11-1.16 3.11-1.16.61 1.55.22 2.71.11 2.99.72.79 1.16 1.8 1.16 3.03 0 4.34-2.65 5.3-5.17 5.58.41.35.77 1.04.77 2.1v3.11c0 .31.2.66.78.55A11.3 11.3 0 0 0 12 .95Z"/></symbol>
+
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></symbol>
+<symbol id="launch" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M19.6 14.8a8.5 8.5 0 0 1-10.4-10.5A8.6 8.6 0 1 0 19.6 14.8Z"/><path d="M17 2v6m-3-3h6"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/><circle cx="12" cy="12" r="4.8"/></symbol>
+<symbol id="game" viewBox="0 0 24 24"><path d="M7 6h10c2.2 0 3.4 1.4 3.9 3.8l1.2 6c.4 3.5-2.1 4-4.1 2.2l-2.4-2.2H8.4L6 18c-2 1.8-4.5 1.3-4.1-2.2l1.2-6C3.6 7.4 4.8 6 7 6Z"/><path d="M7 9v4m-2-2h4m6 1h.3m2.1-2.1h.3"/></symbol>
+<symbol id="return" viewBox="0 0 24 24"><path d="M5 19l7-7 7 7M5 11l7-7 7 7"/></symbol>
 </svg>
 <a class="skip" href="#work">跳至作品索引</a>
 <main>
 <section id="home" class="stage" aria-label="叶铭伟的个人作品集">
+ <canvas id="meter" aria-hidden="true"></canvas>
  <header>
-  <a class="brand" href="#home" aria-label="zuliku 作品集首页"><span class="signature" aria-hidden="true"></span></a>
-  <nav aria-label="主导航"><a href="#work">作品集</a><a href="#about">关于我</a><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a></nav>
+  <a class="brand" href="#home" aria-label="zuliku 作品集首页">
+   <svg class="signature" viewBox="257 355 1034 312" aria-hidden="true">
+    <defs><mask id="ink" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024" mask-type="luminance">
+     <image href="assets/signature.webp" x="0" y="0" width="1536" height="1024"/>
+    </mask></defs>
+    <rect x="257" y="355" width="1034" height="312" fill="currentColor" mask="url(#ink)"/>
+   </svg>
+  </a>
+  <nav aria-label="主导航"><a href="#work">作品集</a><a href="#about">关于我</a><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a><button id="light" aria-pressed="false" aria-label="切换深色模式" title="切换深色模式"><svg class="icon"><use href="#moon"/></svg><svg class="icon"><use href="#day"/></svg></button></nav>
  </header>
  <div class="landing">
   <div class="story">
-   <h1><span class="welcome">你好，我是</span><span class="name">叶铭伟<span class="point" aria-hidden="true"></span></span></h1>
-   <p>用相机记录日常，和 AI 一起<br>做游戏、拍动画、写软件。</p>
-   <div class="heroActions"><a class="pill dark" href="#work"><svg class="icon"><use href="#grid"/></svg>浏览作品</a><button id="photo" title="取景拍照 (C)"><svg class="icon"><use href="#cam"/></svg>取景拍照</button></div>
+   <h1><span class="welcome">你好，我是</span><span class="name">叶铭伟<span class="pixelMark" aria-hidden="true"><canvas id="blink" width="150" height="150"></canvas></span></span></h1>
+   <p>我用 AI Agent 做游戏和动画，<br>也给自己写些顺手的小工具。</p>
+   <div class="heroActions"><a class="pill dark" href="#work"><svg class="icon"><use href="#grid"/></svg>探索作品</a><button id="showReel" aria-haspopup="dialog"><span class="teaser"><svg class="icon"><use href="#play"/></svg></span>作品集锦<span class="length">00:29</span></button></div>
   </div>
-  <div id="exhibit" role="region" aria-label="精选作品相机" aria-roledescription="轮播">
-   <div class="plinth">
-    <div class="device" id="device">
-     <img src="body.svg" class="housing" alt="" draggable="false">
-     <span class="engraving signature" aria-hidden="true"></span>
-     <div id="slot">
-      <div id="scenery">
-       <div id="frame">
-        <img class="scene" id="screen" src="assets/latent-harbor.png" fetchpriority="high" alt="回湾港口的晴昼">
-        <canvas id="harbor" class="scene" width="960" height="540" hidden></canvas>
-       </div>
-       <div class="focusing"></div>
-      </div>
-      <button id="open" aria-label="观看潜影实机"><span id="hoverAction"></span></button>
-     </div>
-     <button class="hardware shutterTop" aria-label="使用快门" title="取景拍照"></button>
-     <button class="hardware red" aria-label="进入取景器" title="取景拍照"><svg class="icon"><use href="#cam"/></svg></button>
-     <div id="command" title="拨动滚轮切换作品" role="group" aria-label="相机控制">
-       <div class="tooth"></div>
-       <button class="hardware pad up" aria-label="放大画面" title="放大"></button>
-       <button class="hardware pad down" aria-label="缩小画面" title="缩小"></button>
-       <button class="hardware pad prev" aria-label="上一件精选作品" title="上一件"></button>
-       <button class="hardware pad nextFilm" aria-label="下一件精选作品" title="下一件"></button>
-       <button class="hardware play" aria-label="播放或打开当前作品" title="打开作品"><svg class="icon"><use href="#play"/></svg></button>
-     </div>
-     <button class="hardware hardwareIndex" aria-label="浏览作品集" title="浏览作品集"><svg class="icon"><use href="#grid"/></svg></button>
-     <button class="hardware hardwareMax" aria-label="放大取景" title="放大取景"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
-     <button class="hardware thumbWheel" aria-label="拨到下一件作品" title="左右拖动切换作品"></button>
-    </div>
+  <div id="exhibit" role="region" aria-label="互动点阵">
+   <div id="art">
+    <canvas id="harbor" width="960" height="540" aria-hidden="true"></canvas>
+    <canvas id="wave" width="760" height="580" role="button" tabindex="0" aria-label="鲸跃，移动指针拨开光点，轻触可激起涟漪，左右滑动或按方向键切换画面"></canvas>
+    <canvas id="echo" aria-hidden="true" hidden></canvas>
+    <a id="toHarbor" href="#/work/latent" hidden>进入回湾<svg class="icon"><use href="#arrow"/></svg></a>
+    <span class="loadingArt" role="status" hidden>载入回湾</span>
+    <noscript><a href="play/latent/"><img class="sceneless" src="assets/latent-harbor.png" alt="进入回湾港口"></a></noscript>
    </div>
-   <div class="dock">
-    <button id="legend" aria-live="polite" aria-label="查看本件作品介绍"><span id="caption">潜影 · 回湾纪事</span><span class="typeTime"><span id="kind">摄影叙事游戏</span><span id="time">00:45</span></span></button>
-    <div id="rail" role="group" aria-label="选择相机内的作品"></div>
+   <div class="selector">
+    <div class="plates" role="group" aria-label="切换点阵画面">
+     <button aria-pressed="true" aria-label="鲸跃" data-scene="whale" title="鲸跃"><svg class="icon" viewBox="0 0 28 28"><path d="M14 15C12.7 9.7 9 7 2 7c2 1.6 1.6 5.1 5.3 7.3 2 1.3 4.2 1.7 5.2 4.4l-.7 4M14 15C15.3 9.7 19 7 26 7c-2 1.6-1.6 5.1-5.3 7.3-2 1.3-4.2 1.7-5.2 4.4l.7 4"/></svg><span>鲸跃</span></button>
+     <button aria-pressed="false" aria-label="环结" data-scene="orbit" title="环结"><svg class="icon" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="5.7" ry="12" transform="rotate(45 14 14)"/><ellipse cx="14" cy="14" rx="5.7" ry="12" transform="rotate(-45 14 14)"/></svg><span>环结</span></button>
+     <button aria-pressed="false" aria-label="回湾" data-scene="coast" title="回湾"><svg class="icon" viewBox="0 0 28 28"><path d="M3 18H25l-4 5H7Z M14 15V3L4 15h10Zm4 0V7l6 8h-6Z" stroke-linejoin="round"/></svg><span>回湾</span></button>
+    </div>
+    <button id="still" title="暂停点阵动画" aria-label="暂停点阵动画" aria-pressed="false">
+     <svg class="icon pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>
+     <svg class="icon resume"><use href="#play"/></svg>
+    </button>
    </div>
   </div>
  </div>
 </section>
+
 <section id="work">
  <div class="indexhead"><h2>精选作品<sup id="total"></sup></h2><div class="modes"><button aria-label="画廊视图" aria-pressed="true" data-mode="gallery"><svg class="icon"><use href="#grid"/></svg></button><button aria-label="列表视图" aria-pressed="false" data-mode="rows"><svg class="icon"><use href="#list"/></svg></button></div></div>
  <div id="filters" role="group" aria-label="按作品类型筛选"></div>
- <div id="collection" class="gallery"></div>
+ <div id="collection" class="gallery" aria-label="项目列表"></div>
  <noscript>请开启 JavaScript 以浏览作品、观看实机影像和试玩游戏。</noscript>
 </section>
+<canvas id="shore" aria-hidden="true"></canvas>
 <section id="about">
- <div class="intro"><span class="signature" aria-hidden="true"></span><h2>关于我</h2></div>
+ <canvas aria-hidden="true" id="outro"></canvas>
  <div class="bio">
- <p>我在江西农业大学读农林经济管理，也拍照、做游戏，写关于 AI 的公众号。</p>
- <p>做《潜影》时，我把胶片摄影的等待带进了游戏。拍完一张要过片，没洗出来之前，谁也不知道照片是什么样。我希望玩家想起回湾时，也能想起自己站在街边等光的那几秒钟。</p>
- <p>我和 AI Agent 一起写程序、搭场景、试镜头。作品放在这里，你可以亲手试一试。</p>
- <div class="links"><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://zuliku-photo.ymw20060723.chatgpt.site" target="_blank" rel="noopener noreferrer">摄影札记</a></div>
+  <h2>关于我</h2>
+  <p>我叫叶铭伟，在江西农业大学读农林经济管理。平时喜欢摄影，也在微信公众号上分享自己试过的 AI 产品。</p>
+  <p>我喜欢拍完一卷胶片，等着看照片洗出来的样子。做《潜影》时，我把这种期待也写进了游戏。</p>
+  <div class="links"><a href="https://github.com/zuliku" rel="noopener noreferrer" target="_blank">GitHub<svg class="icon"><use href="#launch"/></svg></a><a href="https://zuliku-photo.ymw20060723.chatgpt.site" rel="noopener noreferrer" target="_blank">摄影札记<svg class="icon"><use href="#launch"/></svg></a></div>
+ </div>
+ <div class="lightbox">
+  <div class="panel" role="group" aria-label="互动点阵画板">
+    <canvas id="panel" width="840" height="330" tabindex="0" aria-label="点阵画板。移动指针让光点散开，点击切换图案。涂鸦模式可用方向键和空格作画。"></canvas>
+    <div class="panelFoot"><span id="panelInfo" aria-live="polite">轻触点阵，切换图案</span><span class="panelLED" aria-hidden="true"></span></div>
+  </div>
+  <div class="panelPads" role="group" aria-label="点阵图案">
+   <button data-sign="0" aria-pressed="true">签名</button><button data-sign="1" aria-pressed="false">小横</button><button data-sign="2" aria-pressed="false">心跳</button><button data-sign="3" aria-pressed="false">涂鸦</button>
+   <button id="wipe" aria-label="清空涂鸦" title="清空涂鸦" hidden>清空</button>
+   <a id="saveArt" download="zuliku-pixels.png" aria-label="保存点阵图案" title="保存点阵图案"><svg class="icon"><use href="#saveIcon"/></svg></a>
+  </div>
  </div>
 </section>
 </main>
-<div class="cameraUI" id="finder" role="dialog" aria-modal="true" aria-label="相机取景器" hidden>
- <div id="liveView"></div>
- <div class="finderHeader"><button class="circle" aria-label="退出取景器" id="leave"><svg class="icon"><use href="#close"/></svg></button><span id="vfName">LATENT</span><button class="circle" id="guides" aria-label="切换构图网格" aria-pressed="true"><svg viewBox="0 0 24 24" class="icon"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg></button></div>
- <div class="vf"><i></i><i></i><i></i><i></i><b></b></div>
- <div class="exposure">
-  <div class="settings"><button data-mag="100">1×</button><button data-mag="150">1.5×</button><button data-mag="200">2×</button></div>
-  <div class="scale"><div id="ticks"></div><input aria-label="变焦倍率" id="zoom" type="range" min="100" max="250" value="100" step="1"></div>
-  <div class="adjust"><button class="side" id="reset" aria-label="复位">复位</button><button class="shutter" aria-label="拍照" id="snap"></button><output id="magnify">1.0×</output></div>
+<footer><span>© 2027 叶铭伟</span><a href="#home">回到顶部<svg class="icon"><use href="#return"/></svg></a></footer>
+<dialog id="detail" aria-labelledby="detailTitle">
+ <div class="shell">
+  <div class="pin">
+   <div class="projectHead"><div id="position"></div><h2 id="detailTitle"></h2></div>
+   <div class="pageNav"><button type="button" class="previous" aria-label="上一件作品" title="上一件"><svg class="icon"><use href="#arrow"/></svg></button><button type="button" class="forward" aria-label="下一件作品" title="下一件"><svg class="icon"><use href="#arrow"/></svg></button><button type="button" class="close" aria-label="关闭作品" title="关闭 (Esc)"><svg class="icon"><use href="#close"/></svg></button></div>
+  </div>
+  <article></article>
  </div>
- <div class="flash"></div>
-</div>
+</dialog>
+<dialog id="reel" aria-labelledby="reelName">
+ <div class="cinema">
+  <div class="topReel"><h2 id="reelName">作品集锦</h2><small>00:29 · 静音</small><button id="endReel" aria-label="关闭集锦" title="关闭 (Esc)"><svg class="icon"><use href="#close"/></svg></button></div>
+  <video playsinline muted controls preload="none" id="montage" aria-label="六部作品静音混剪"></video>
+  <div class="reelFoot">
+   <div class="sequences" role="group" aria-label="跳转到片段"></div>
+   <a id="atTime" href="#/work/latent"><span>潜影 · 回湾纪事</span><svg class="icon"><use href="#launch"/></svg></a>
+  </div>
+  <p id="reelError" hidden>暂时无法播放。<a href="assets/showreel.mp4" target="_blank" rel="noopener">打开原片</a></p>
+ </div>
+</dialog>
 
-
-<footer><span>© 2027 叶铭伟</span><a href="#home">回到顶部</a></footer>
-<dialog id="detail" aria-labelledby="detailTitle"><div class="shell"><div class="pin"><button class="close circle" aria-label="关闭作品"><svg class="icon"><use href="#close"/></svg></button></div><article></article></div></dialog>
-<dialog id="print" aria-label="取景照片"><div class="paper"><img id="printImg" alt="本次拍摄的照片"><div><strong id="label"></strong><span>zuliku</span></div></div><div class="printActions"><button class="glass" id="back">再拍一张</button><a class="pill" id="save" download="zuliku.jpg">保存照片</a></div></dialog>
 </body></html>

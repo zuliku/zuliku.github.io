@@ -1,38 +1,38 @@
 # zuliku ｜ 叶铭伟的 AI 作品集
 
-[打开作品集](https://zuliku.github.io/)　·　[直接试玩 Nova Strike](https://zuliku.github.io/play/nova/)　·　[进入拾光之谷](https://zuliku.github.io/play/valley/)　·　[摄影札记](https://zuliku-photo.ymw20060723.chatgpt.site)
+[打开作品集](https://zuliku.github.io/)　·　[播放集锦](https://zuliku.github.io/#/reel)　·　[直接试玩 Nova Strike](https://zuliku.github.io/play/nova/)　·　[进入拾光之谷](https://zuliku.github.io/play/valley/)　·　[摄影札记](https://zuliku-photo.ymw20060723.chatgpt.site)
 
-[![潜影 · 回湾纪事，海边的灯塔、渡船和一对行人](assets/latent-harbor.png)](https://zuliku.github.io/#/work/latent)
+[![叶铭伟的 AI 作品集，跃出海面的蓝色点阵鲸鱼](assets/whale.jpg)](https://zuliku.github.io/)
 
 我叫叶铭伟，在江西农业大学读农林经济管理。我喜欢拍照、琢磨镜头，也用 AI Agent 做游戏、短片和日常工具。这里收录了其中 11 件作品。
 
-首页的相机可以直接操作。拨动转轮、按左右方向键或在相机屏幕上横滑，切换五组作品。点红色快门或按 **C** 进入取景模式。拖动画面构图，调节变焦，按下快门就能保存照片。
+首页有三幅可以拨动的点阵画。移动指针，蓝鲸身上的光点会让开，点击会溅起水花。左右滑动、切换图标，或聚焦画面后按方向键，可以在「鲸跃」「环结」和「回湾」之间切换。页面底部可以涂鸦，保存自己的点阵图。
 
-相机里的回湾港口来自《潜影》1966 年晴昼场景，网页用 22 张原始图层和精灵图实时重现了渡船、火车、灯塔、海鸥和人物的动作。
+「回湾」来自《潜影》1966 年的晴昼场景，用 22 张原始图层和精灵图重现渡船、火车、灯塔、海鸥和人物的动作。从首页播放[约 29 秒的静音集锦](assets/showreel.mp4)，点片名就可以直接进入镜头里的作品。地理镜头见[影像与地形数据署名](assets/bering-credits.md)。
 
 ## 游戏与互动
 
 | 作品 | 体验 |
 | --- | --- |
-| [潜影 · 回湾纪事](https://zuliku.github.io/#/work/latent) | 回到 1966 年，从一卷还没洗出的胶片开始。Godot 摄影叙事游戏 3.0.0 主线实机节选。 |
+| [潜影 · 回湾纪事](https://zuliku.github.io/#/work/latent) | 回到 1966 年，试拍第一格底片。用 3.0.0 原始图层重现的网页关卡，另有 Godot 版实机节选。 |
 | [Nova Strike](https://zuliku.github.io/play/nova/) | 单人无尽与双人同屏射击。推荐电脑键盘。 |
 | [拾光之谷](https://zuliku.github.io/play/valley/) | 用键盘或触屏走进花海，支持 WebGL 2。 |
-| [一片雪花的圣诞宇宙](https://zuliku.github.io/#/work/snow) | 两个可在线体验的节日互动网站。 |
-| [墨记手写体](https://zuliku.github.io/#/work/moji) | 输入一句话，看它写在纸上的样子。 |
-| [摄影札记](https://zuliku.github.io/#/work/photo) | 中英文摄影作品集。 |
+| [一片雪花的圣诞宇宙](https://zuliku.github.io/#/work/snow) | 叫醒雪人，点亮小镇，写一封只保存在自己设备上的信。 |
+| [墨记手写体](https://zuliku.github.io/#/work/moji) | 写一句话，换个笔迹和墨色，把纸笺存成图片。 |
+| [摄影札记](https://zuliku.github.io/#/work/photo) | 从摄影札记选出的八张照片，左右滑动翻阅。 |
 
 ## 动画与影像
 
 [![轮到你了](assets/hello.webp)](https://zuliku.github.io/#/work/hello)
 
-- [HELLO, WORLD! · 轮到你了](https://zuliku.github.io/#/work/hello)　从字符屏幕到三维世界的颜文字冒险。33 秒精选片段。
-- [永夜列车](https://zuliku.github.io/#/work/train)　15 秒雪夜列车概念测试片。
-- [隔海看见明年？](https://zuliku.github.io/#/work/bering)　60 秒竖屏地理动画。附[影像与地形数据署名](assets/bering-credits.md)。
+- [HELLO, WORLD! · 轮到你了](https://zuliku.github.io/#/work/hello)　从字符屏幕到三维世界的颜文字冒险。试着接住最后一球，或看 33 秒精选片段。
+- [永夜列车](https://zuliku.github.io/#/work/train)　15 秒雪夜列车概念测试片，可以拖动胶片慢放。
+- [隔海看见明年？](https://zuliku.github.io/#/work/bering)　拨动跨年时钟，或看 60 秒竖屏地理动画。
 
 ## 软件
 
 - [光屿](https://zuliku.github.io/play/luma/)　拖动分割线，比较两版发丝与树隙蒙版。
-- [ClassFlow](https://zuliku.github.io/#/work/classflow)　课表、作业与课程资料管理。作品集用示例任务展示勾选交互。另有[早期网页版仓库](https://github.com/zuliku/classflow-study-dashboard)。
+- [ClassFlow](https://zuliku.github.io/#/work/classflow)　用示例数据体验 1.1.1 版的课程日历和任务安排。另有[早期网页版仓库](https://github.com/zuliku/classflow-study-dashboard)。
 
 ## 关于创作
 

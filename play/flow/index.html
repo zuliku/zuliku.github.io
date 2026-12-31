@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';img-src 'self' data:;style-src 'self' 'unsafe-inline';base-uri 'none';form-action 'none';connect-src 'none'">
+<title>ClassFlow · 示例模式</title>
+<link rel="icon" href="../../assets/classflow.png">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<div id="shell">
+  <nav id="nav" aria-label="学习工作区"></nav>
+  <header id="top">
+    <button class="brand" data-view="home" aria-label="ClassFlow 返回总览"><img src="../../assets/classflow.png" width="35" height="35" alt="">ClassFlow</button>
+    <span id="where"></span>
+    <div class="space"></div>
+    <span class="mode" title="课程、任务和日期均为虚构示例，刷新后恢复"><i></i>示例模式</span>
+    <button id="reset" data-action="reset" title="恢复全部示例数据"></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="detail" aria-labelledby="detailTitle"></dialog>
+<dialog id="editor" aria-labelledby="taskTitle">
+ <form id="taskForm" autocomplete="off">
+  <div class="heading"><h2 id="taskTitle">添加任务</h2><button type="button" class="icon" data-dismiss aria-label="取消编辑"></button></div>
+  <label>任务名称<input name="title" required maxlength="42" placeholder="例如，完成照片选片" autofocus></label>
+  <label>所属课程<select name="subject"></select></label>
+  <label>截止日期<select name="day"></select></label>
+  <p class="fine">本次演示只使用 10 月的示例日历，刷新后恢复原数据。</p>
+  <div class="actions">
+    <button type="button" data-action="delete" class="remove">删除任务</button>
+    <span class="space"></span>
+    <button type="button" data-dismiss>取消</button>
+    <button type="submit" class="main-btn">保存任务</button>
+  </div>
+ </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="resetTitle">
+ <h2 id="resetTitle">恢复示例数据？</h2>
+ <p>本次添加、编辑和勾选的内容会被清除。</p>
+ <div class="actions"><span class="space"></span><button data-dismiss autofocus>取消</button><button data-action="restore" class="main-btn">确认重置</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="flow.js"></script>
+</body>
+</html>

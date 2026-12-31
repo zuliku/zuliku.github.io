@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a28">
+  <title>潜影 · 海风站｜第一格底片</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main id="game" data-mode="loading" aria-label="潜影，第一格底片">
+    <div id="scene">
+      <canvas id="view" width="960" height="540" role="img" aria-label="1966 年，海风站。林和父亲在站台上学拍照。"></canvas>
+      <div id="flash"></div>
+      <div id="focusMeter" hidden>
+        <span>S2　50 mm</span>
+        <output id="distance"></output>
+        <div id="ticks"></div>
+      </div>
+    </div>
+    <header>
+      <div class="tag"><span class="flag"></span>海风站<span class="year">1966</span><i></i><span id="count">01 / 36</span></div>
+      <button id="sound" aria-label="开启环境音" aria-pressed="false" title="开启环境音">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="muted" d="M16 10l5 5m0-5-5 5"/><path class="playing" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
+    </header>
+    <div id="controls">
+      <button id="speech" data-action="next" hidden>
+        <b id="speaker"></b><span id="line" aria-live="polite"></span><span class="continue">▸</span>
+      </button>
+      <div id="prompt" role="status">正在装入胶卷…</div>
+      <div id="toolbar">
+        <span class="pack" id="move" hidden>
+          <button data-action="left" aria-label="向左挪步" title="向左挪步">←<kbd>A</kbd></button>
+          <button data-action="right" aria-label="向右挪步" title="向右挪步">→<kbd>D</kbd></button>
+        </span>
+        <span class="pack" id="focal" hidden>
+          <button data-action="near" title="往近处调焦">近<kbd>S</kbd></button>
+          <button data-action="far" title="往远处调焦">远<kbd>W</kbd></button>
+        </span>
+        <button data-action="assist" hidden>辅助<kbd>F</kbd></button>
+        <button data-action="inspect" hidden>看看<kbd>E</kbd></button>
+        <button data-action="camera" hidden>举机<kbd>C</kbd></button>
+        <button class="accent" data-action="shoot" hidden>快门<kbd>空格</kbd></button>
+        <button class="accent" data-action="wind" hidden>过片<kbd>空格</kbd></button>
+        <button data-action="reset" hidden>再拍一张<kbd>R</kbd></button>
+        <a class="accent" id="save" download="LATENT-Haifeng-1966.png" hidden>保存照片</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

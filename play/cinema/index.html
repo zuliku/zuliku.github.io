@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#030907">
+  <title>轮到你了 · 接住最后一球</title>
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="projector.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="word"><svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1h20v14H1zM1 1l10 8 10-8"/></svg>HELLO, WORLD!</span>
+      <span id="mode">互动番外</span>
+      <button type="button" id="swap">
+        <svg class="triangle" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>
+        <svg class="again" hidden viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 3v5h5M2.5 7.5a6.5 6.5 0 1 1 1.1 5.6"/></svg>
+        <span>看 33 秒选段</span>
+      </button>
+    </header>
+    <section id="hall" aria-label="互动放映厅">
+      <div id="terminal">
+        <div class="identity">
+          <h1><canvas id="type" width="109" height="20" aria-hidden="true"></canvas><span class="vh">轮到你了</span></h1>
+          <p id="story">最后一球传到 54%，就断了线。</p>
+        </div>
+        <button id="court" type="button" aria-label="点一下或向右拖动桌子，把最后一球传给朋友">
+          <canvas id="faces" aria-hidden="true"></canvas>
+          <span class="left date">1986.06.20</span>
+          <span class="right date">2026.12.23</span>
+        </button>
+        <div id="message">
+          <div id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <button id="send" type="button">替小横传过去 <svg viewBox="0 0 21 12" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M0 6h19m-6-5 6 5-6 5"/></svg></button>
+          <p id="hint" aria-live="polite">也可以向右拖动桌子</p>
+        </div>
+      </div>
+      <div id="projection" hidden>
+        <video id="film" playsinline muted preload="none" aria-label="原片静音选段"></video>
+        <button type="button" id="toggle" aria-label="暂停影片">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#000a" stroke="#fffb"/><path fill="white" d="M19 14v20l16-10z"/></svg>
+        </button>
+        <div id="controls">
+          <button type="button" id="transport" aria-label="暂停">
+            <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pause" d="M3 2h4v14H3zm8 0h4v14h-4z"/><path class="play" d="M4 1v16l13-8z"/></svg>
+          </button>
+          <input type="range" min="0" max="1000" value="0" aria-label="当前片段进度" id="scrub">
+          <span id="clock">0:00 / 0:00</span>
+          <button type="button" id="full" aria-label="切换全屏" title="切换全屏">
+            <svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>
+          </button>
+        </div>
+        <p id="error" role="alert" hidden>暂时无法加载这个镜头。请重试或换一个片段。</p>
+      </div>
+    </section>
+    <nav aria-label="原片镜头，时间为原片位置">
+      <button type="button" data-reel="0" aria-pressed="false"><img src="a.webp" alt=""><span><b>断线</b><small>00:16</small></span></button>
+      <button type="button" data-reel="1" aria-pressed="false"><img src="c.webp" alt=""><span><b>军阵</b><small>04:25</small></span></button>
+      <button type="button" data-reel="2" aria-pressed="false"><img src="b.webp" alt=""><span><b>回信</b><small>08:42</small></span></button>
+    </nav>
+    <p id="status" class="vh" role="status"></p>
+  </main>
+</body>
+</html>
