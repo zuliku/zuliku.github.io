@@ -405,7 +405,7 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
  #detail:not(.theater) #viewer[data-mode=live] .player:has(iframe){max-height:calc(100svh - 117px - env(safe-area-inset-top))}
 }
 
-/* The blue of the whale's spine also lights the rest of the page. */
+/* A restrained blue spectrum connects the living matrix and the gallery. */
 body{--signal:#1755df;--blue:#215ffa;--wash:#f5f8fd;--soft:#535965;--plate:#eff1f5;--hover:#e2e7ee}
 html[data-light=off] body{--signal:#7dafff;--blue:#87baff;--wash:#10151f;--soft:#b5bece;--plate:#20252d}
 ::selection{background:#a7ddff;color:#121824}
@@ -585,3 +585,28 @@ footer{background:#101217}
    @keyframes calm{from{opacity:1}to{opacity:.2}}
  }
 }
+
+/* Creation field: clean canvas, spatially consistent gallery, quieter copy. */
+.stage[data-scene=creation]{--tone:#3469e9;--tint:64,123,246;--art-shadow:#224eb7}
+.stage:before{transition:background .7s var(--curve),opacity .6s;opacity:.85}
+.stage[data-scene=creation] #art:before{content:"";position:absolute;inset:12% 7%;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 48% 52%,rgba(65,131,255,.10),transparent 68%);filter:blur(18px)}
+html[data-light=off] .stage[data-scene=creation] #art:before{background:radial-gradient(ellipse at 48% 52%,rgba(43,111,255,.13),transparent 68%)}
+.stage[data-scene=creation] #wave{border-radius:20px}
+.story p{max-width:30ch;letter-spacing:0}
+#work{position:relative}
+#work .indexhead h2{font-weight:700;letter-spacing:-.05em}
+#work .gallery .poster{border-radius:clamp(14px,1.55vw,29px)}
+#work .gallery .info{margin-top:clamp(12px,1.3vw,22px)}
+#work .gallery .info h3{transition:color .25s,transform .44s var(--curve)}
+#work .gallery .item:focus-visible .info h3{color:var(--signal)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #work .gallery .item:hover .info h3{color:var(--signal);transform:translateX(2px)}
+ #work .gallery .poster{transition:box-shadow .7s,transform .6s var(--curve)}
+ #work .gallery .item:hover .poster{transform:translateY(-4px);box-shadow:var(--deep)}
+ #work .gallery .item:hover .poster img{transform:scale(1.035)}
+ .selector button:not([aria-pressed=true]):hover{transform:translateY(-1px)}
+}
+.panelFoot{justify-content:flex-end;margin-top:4%}
+#panelInfo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:860px){.story p{max-width:none}}
+@media(prefers-reduced-motion:reduce){.stage:before,#work .gallery .info h3{transition:none}.stage[data-scene=creation] #art:before{filter:none}}
