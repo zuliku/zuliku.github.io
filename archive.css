@@ -1,0 +1,82 @@
+/* Portfolio index: keep the artwork unobstructed, with one destination per work. */
+.archiveStatus{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#collection .archiveNo{display:none}
+#collection.gallery .item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+#collection.gallery .poster{grid-column:1/-1;width:100%;min-width:0}
+#collection.gallery .info{align-self:start;min-width:0}
+#collection .cardCue{display:inline-flex;align-items:center;justify-content:center;justify-self:end;gap:6px;align-self:center;white-space:nowrap;color:var(--soft);font:550 12px/1.2 Manrope,"Microsoft YaHei",sans-serif;transition:color .22s}
+#collection.gallery .cardCue{margin-top:clamp(12px,1.3vw,22px);padding-right:2px}
+#collection .cardCue .icon{width:16px;height:16px;flex-shrink:0;stroke-width:1.7;transition:transform .35s var(--curve)}
+#collection .item:focus-visible{outline:2px solid var(--signal);outline-offset:5px;border-radius:7px}
+#collection .item:focus-visible .cardCue{color:var(--signal)}
+#collection.rows{display:block}
+#collection.rows .itemSlot{border-block-start:1px solid var(--plate)}
+#collection.rows .itemSlot:last-child{border-block-end:1px solid var(--plate)}
+#collection.rows .item{display:grid;grid-template-columns:2.25ch clamp(84px,8vw,130px) minmax(0,1fr) 30px;gap:clamp(14px,2.4vw,42px);align-items:center;padding:clamp(12px,1.4vw,21px) 8px;border-radius:0;transition:background .24s}
+#collection.rows .archiveNo{display:block;justify-self:start;color:var(--soft);font:500 12px/1 Space,monospace;font-variant-numeric:tabular-nums;letter-spacing:.035em}
+#collection.rows .poster{width:100%;aspect-ratio:1.68;border-radius:7px}
+#collection.rows .info{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(7.2em,1fr);align-items:center;gap:14px;min-width:0}
+#collection.rows .info h3{min-width:0;line-height:1.31;margin:0;font-size:clamp(18px,1.7vw,29px);text-wrap:pretty}
+#collection.rows .info small{max-width:none;line-height:1.43}
+#collection.rows .cardCue{border:1px solid var(--plate);border-radius:50%;justify-self:center;width:30px;height:30px;color:var(--ink)}
+#collection.rows .cardCue span{display:none}
+#collection.rows .item:focus-visible{outline-offset:-3px}
+#collection.rows .item:focus-visible h3{color:var(--signal)}
+#detail .tip:empty{display:none}
+#detail .tip:empty+.copyColumns{padding-block-start:clamp(24px,3.2vw,47px)}
+#detailTitle:focus:not(:focus-visible){outline:0}
+#detail .bodycopy .next{display:grid;grid-template-columns:clamp(62px,8vw,113px) minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:clamp(14px,2.2vw,32px);row-gap:3px;padding:clamp(12px,1.8vw,24px);text-align:left;border-radius:clamp(13px,1.65vw,25px)}
+#detail .next .nextThumb{width:100%;aspect-ratio:1.45;border-radius:8px;grid-row:1/3;object-fit:cover;grid-column:1;background:var(--plate)}
+#detail .next>span{align-self:end;grid-column:2;grid-row:1}
+#detail .next>strong{margin:0;align-self:start;text-align:left;grid-column:2;grid-row:2;line-height:1.31}
+#detail .next>.icon{height:23px;width:23px;grid-column:3;grid-row:1/3}
+#viewer .photoAlbum{background-color:#151719;background-image:radial-gradient(ellipse at 50% 19%,color-mix(in srgb,var(--print-tone,#64727a) 32%,#151719),transparent 75%)}
+#negative,#stillPhoto{touch-action:pan-y pinch-zoom}
+.contactStrip{scrollbar-width:none}
+.contactStrip::-webkit-scrollbar{display:none}
+.contactStrip button:focus-visible{outline:2px solid #88bcff!important;outline-offset:-2px}
+html.archiveShift::view-transition-old(root){animation:none;opacity:0}
+html.archiveShift::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #collection.gallery .cardCue{gap:0;color:var(--soft)}
+ #collection.gallery .cardCue span{max-width:0;overflow:hidden;opacity:0;transition:max-width .32s var(--curve),opacity .23s,margin-right .3s}
+ #collection.gallery .item:is(:hover,:focus-visible) .cardCue{color:var(--signal)}
+ #collection.gallery .item:is(:hover,:focus-visible) .cardCue span{max-width:5em;opacity:1;margin-right:7px}
+ #collection.gallery .item:is(:hover,:focus-visible) .cardCue .icon{transform:translateX(2px)}
+ #collection.rows .item:is(:hover,:focus-visible) .cardCue{color:var(--signal);border-color:currentColor}
+ #collection.rows .item:hover h3{color:var(--signal);transform:translateX(2px)}
+ #detail .bodycopy .next:hover .nextThumb{filter:brightness(1.06)}
+}
+@media(max-width:710px){
+ #collection.gallery .item{column-gap:6px}
+ #collection.gallery .info small{font-size:13px}
+ #collection.gallery .cardCue{align-self:start;margin-top:16px}
+ #collection.rows .item{grid-template-columns:1.7ch clamp(57px,16vw,92px) minmax(0,1fr) 22px;gap:clamp(6px,2.2vw,14px);padding:12px 2px}
+ #collection.rows .info{display:block}
+ #collection.rows .info h3{font-size:clamp(15px,4.1vw,20px);letter-spacing:-.035em}
+ #collection.rows .info small{display:block;font-size:12px;margin-top:3px}
+ #collection.rows .archiveNo{font-size:10px}
+ #collection.rows .cardCue{width:auto;height:auto;border:0;justify-self:end;padding-right:3px;color:var(--soft)}
+ #collection.rows .cardCue .icon{width:15px;height:15px}
+ #filters button,.modes button{min-height:44px}
+ #work .modes button{min-width:44px}
+ #detail .pageNav button,#detail .mediaTools :is(button,a){width:44px;height:44px}
+ #detail .pageNav,#detail .mediaTools{gap:2px}
+ #detail .selectScene{min-height:44px;padding-inline:clamp(7px,2.4vw,12px)}
+ #detail .imageWell button,#detail .stillCaption button{width:44px;height:44px}
+ #detail .contactStrip{width:calc(100% - 24px);justify-content:flex-start;gap:7px;padding:5px 3px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+ #detail .contactStrip button{flex:1 0 44px;min-height:44px;aspect-ratio:1.18;scroll-snap-align:center}
+ #detail .contactStrip button[aria-pressed=true]{outline-offset:1px;outline-width:2px}
+ #detail .bodycopy .next{grid-template-columns:62px minmax(0,1fr) 21px;padding:11px 13px;gap:3px 11px}
+ #detail .next .nextThumb{border-radius:5px}
+}
+@media(max-width:374px){
+ #detail .pin{padding-inline:8px}
+ #detailTitle{font-size:16px}
+ #detail .selectScene{padding-inline:6px}
+ #collection.gallery .info h3{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+ #collection .cardCue,#collection .cardCue .icon,#collection .item,#collection .info h3,.contactStrip button{transition:none}
+ #collection.rows .item:hover h3,#collection .item:hover .info h3,.contactStrip button:hover{transform:none}
+}
