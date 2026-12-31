@@ -522,7 +522,8 @@ function preview(el,p){
  if(!fine.matches||reduce.matches||!hoverFilm[p.id]||!grid.classList.contains('gallery')||connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType)||el.querySelector('video')||detail.open)return;
  const v=document.createElement('video');v.defaultMuted=v.muted=v.playsInline=true;v.preload='metadata';
  v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.onplaying=()=>v.classList.add('ready');v.src=hoverFilm[p.id];
- const discard=()=>{if(!v.isConnected)return;v.onerror=null;v.removeAttribute('src');v.load();v.remove()};
+ const discard=()=>{if(!v.isConnected)return;v.onerror=v.onended=null;v.removeAttribute('src');v.load();v.remove()};
+ v.onended=()=>{v.classList.remove('ready');setTimeout(discard,420)};
  v.onerror=discard;el.querySelector('.poster').append(v);v.play().catch(discard);
 }
 function plate(id){
@@ -539,7 +540,7 @@ filterBar.setAttribute('aria-controls',grid.id);
 modeButtons.forEach(b=>b.setAttribute('aria-controls',grid.id));
 let view=grid.classList.contains('rows')?'rows':'gallery';
 const flights=new Set();
-// Gallery-only derivatives. Original images remain available inside each work and as high-DPR candidates.
+// Smaller artwork for the collection and next-work thumbnails; the viewer keeps the full original.
 const posterDimensions={"latent":[960,540,[480]],"hello":[1920,1080,[480,960]],"valley":[1440,860,[480,960]],"train":[1920,868,[480,960]],"snow":[1536,864,[480,960]],"nova":[1280,720,[480,960]],"luma":[1800,1149,[480,960]],"classflow":[512,512,[]],"moji":[1456,1800,[480,960]],"bering":[810,1440,[480]],"photo":[1200,750,[480,960]]};
 function posterSizes(index,count){
  if(view==='rows')return 'auto, (max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
@@ -693,13 +694,14 @@ function showProject(p,choice,index=0){
  group=projects.filter(z=>filter==='全部'||z.category===filter);if(!group.includes(p))group=projects;
  closeFull();cleanup();clearClip(grid);activeWork=p;
  const dest=archive[p.id],next=group[(group.indexOf(p)+1)%group.length];
+ const smallNext=posterDimensions[next.id]?.[2]?.includes(480)?'assets/thumbs/'+next.id+'-480.webp':path(next.poster);
  const toolbar=modes.map(m=>'<button class="selectScene" data-tab="'+m+'" aria-pressed="false">'+modeName(p,m)+'</button>').join('');
  let src='';
  if(p.url&&!p.url.startsWith('play/'))src=outbound(p.url,p.id==='snow'?'雪花篇原站':p.action)+(p.extra?outbound(p.extra[1],p.extra[0]):'');
  const credits=p.id==='bering'?'<a id="smallprint" class="note" href="assets/bering-credits.md" target="_blank" rel="noopener">地形与影像署名</a>':p.id==='moji'?'<a id="smallprint" class="note" href="fonts/moji-OFL.txt" target="_blank" rel="noopener">字形来源与许可</a>':'';
  const cards=p.still?p.still.map(([img,caption],i)=>'<button class="stillLink" data-index="'+i+'"><img src="'+path(img)+'" loading="lazy" alt=""><span>'+caption+'</span></button>').join(''):'';
  const strip=cards?'<div class="more">'+cards+'</div>':'';
- $('article').innerHTML='<div id="viewer" data-id="'+p.id+'"><div class="viewBar"><div class="chooseMedia" role="group" aria-label="切换作品内容">'+toolbar+'</div><div class="mediaTools"><a id="pop" href="#" target="_blank" rel="noopener noreferrer" title="在新窗口打开" aria-label="在新窗口打开">'+icon('launch')+'</a><button id="expand" aria-pressed="false" title="放大或还原" aria-label="放大体验">'+icon('full')+'</button></div></div><div class="player" id="player"></div></div><div class="bodycopy"><p class="tip"></p><div class="copyColumns"><div><div class="kicker"><strong>'+p.kind+'</strong><span>'+p.tech+'</span></div>'+(src?'<div class="tools">'+src+'</div>':'')+'</div><div class="textBlock">'+p.description.map(s=>'<p class="description">'+s+'</p>').join('')+(p.note?'<p class="note">'+p.note+'</p>':'')+credits+'</div></div>'+strip+'<button class="next"><img class="nextThumb" loading="lazy" decoding="async" alt="" src="'+path(next.poster)+'"><span>下一件作品</span><strong>'+titleOf(next)+'</strong>'+icon('arrow')+'</button></div>';
+ $('article').innerHTML='<div id="viewer" data-id="'+p.id+'"><div class="viewBar"><div class="chooseMedia" role="group" aria-label="切换作品内容">'+toolbar+'</div><div class="mediaTools"><a id="pop" href="#" target="_blank" rel="noopener noreferrer" title="在新窗口打开" aria-label="在新窗口打开">'+icon('launch')+'</a><button id="expand" aria-pressed="false" title="放大或还原" aria-label="放大体验">'+icon('full')+'</button></div></div><div class="player" id="player"></div></div><div class="bodycopy"><p class="tip"></p><div class="copyColumns"><div><div class="kicker"><strong>'+p.kind+'</strong><span>'+p.tech+'</span></div>'+(src?'<div class="tools">'+src+'</div>':'')+'</div><div class="textBlock">'+p.description.map(s=>'<p class="description">'+s+'</p>').join('')+(p.note?'<p class="note">'+p.note+'</p>':'')+credits+'</div></div>'+strip+'<button class="next"><img class="nextThumb" loading="lazy" decoding="async" alt="" src="'+smallNext+'"><span>下一件作品</span><strong>'+titleOf(next)+'</strong>'+icon('arrow')+'</button></div>';
  setTitle(p);
  if(first)detail.showModal();
  detail.scrollTop=0;
