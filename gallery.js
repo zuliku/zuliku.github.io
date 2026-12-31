@@ -687,6 +687,45 @@ function nextProject(dir){
  history.replaceState(history.state,'',address(p));route();
 }
 const outbound=(url,txt)=>'<a class="primary" href="'+url+'" target="_blank" rel="noopener noreferrer">'+txt+icon('launch')+'</a>';
+// Contact prints belong to the current work: moving focus must not advance the exhibition.
+function stillIndex(stills){
+ if(!stills?.length)return '';
+ const sheet=stills.length>=3,pad=n=>String(n).padStart(2,'0');
+ const cards=stills.map(([img,caption],i)=>{
+   const label=sheet?'<span class="frameLegend"><small class="frameIndex" aria-hidden="true">'+pad(i+1)+'</small><b class="frameName">'+caption+'</b></span>':'<span>'+caption+'</span>';
+   return '<button class="stillLink" data-index="'+i+'"><img loading="lazy" decoding="async" src="'+path(img)+'" alt="">'+label+'</button>';
+ }).join('');
+ const rail='<div class="more" role="group" aria-label="选择剧照">'+cards+'</div>';
+ return sheet?'<section class="frameSheet" data-count="'+stills.length+'" aria-labelledby="frameHeading"><div class="sheetHeading"><h3 id="frameHeading">剧照</h3><span class="sheetCount" aria-hidden="true">'+pad(stills.length)+'</span></div>'+rail+'</section>':rail;
+}
+function bindStillIndex(p){
+ const rail=$('.more');if(!rail)return;
+ const buttons=[...rail.querySelectorAll('.stillLink')];
+ rail.onkeydown=e=>{
+   if(e.altKey||e.metaKey||e.ctrlKey)return;
+   const i=buttons.indexOf(e.target.closest?.('.stillLink'));if(i<0)return;
+   const n=({ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(i+1,buttons.length-1),Home:0,End:buttons.length-1})[e.key];
+   if(n===undefined)return;e.preventDefault();if(n===i)return;
+   const next=buttons[n];next.focus(); // Native focus also brings a different desktop row into view.
+   if(rail.scrollWidth>rail.clientWidth+1){
+     const a=rail.getBoundingClientRect(),b=next.getBoundingClientRect();
+     const dx=b.left<a.left+3?b.left-a.left-3:b.right>a.right-3?b.right-a.right+3:0;
+     if(dx)rail.scrollTo({left:rail.scrollLeft+dx,behavior:reduce.matches?'auto':'smooth'});
+   }
+ };
+ rail.onclick=e=>{
+   const btn=e.target.closest?.('.stillLink');if(!btn)return;
+   const n=Number(btn.dataset.index);
+   if(activeMode!=='still'||activeFrame!==n){history.replaceState(history.state,'',address(p,'still',n));mount(p,'still',n)}
+   detail.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
+   const next=$('#stillNext');(next&&!next.hidden?next:$('[data-tab="still"]'))?.focus({preventScroll:true});
+ };
+}
+function markStill(index){
+ const rail=$('.more');if(!rail)return;
+ rail.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
+ if(index>=0)rail.querySelector('[data-index="'+index+'"]')?.setAttribute('aria-current','true');
+}
 function showProject(p,choice,index=0){
  const modes=modesFor(p),first=!detail.open,keepNav=!first&&document.activeElement?.closest('.pageNav')?document.activeElement:null;
  if(!modes.includes(choice))choice=modes[0];
@@ -699,8 +738,7 @@ function showProject(p,choice,index=0){
  let src='';
  if(p.url&&!p.url.startsWith('play/'))src=outbound(p.url,p.id==='snow'?'雪花篇原站':p.action)+(p.extra?outbound(p.extra[1],p.extra[0]):'');
  const credits=p.id==='bering'?'<a id="smallprint" class="note" href="assets/bering-credits.md" target="_blank" rel="noopener">地形与影像署名</a>':p.id==='moji'?'<a id="smallprint" class="note" href="fonts/moji-OFL.txt" target="_blank" rel="noopener">字形来源与许可</a>':'';
- const cards=p.still?p.still.map(([img,caption],i)=>'<button class="stillLink" data-index="'+i+'"><img src="'+path(img)+'" loading="lazy" alt=""><span>'+caption+'</span></button>').join(''):'';
- const strip=cards?'<div class="more">'+cards+'</div>':'';
+ const strip=stillIndex(p.still);
  $('article').innerHTML='<div id="viewer" data-id="'+p.id+'"><div class="viewBar"><div class="chooseMedia" role="group" aria-label="切换作品内容">'+toolbar+'</div><div class="mediaTools"><a id="pop" href="#" target="_blank" rel="noopener noreferrer" title="在新窗口打开" aria-label="在新窗口打开">'+icon('launch')+'</a><button id="expand" aria-pressed="false" title="放大或还原" aria-label="放大体验">'+icon('full')+'</button></div></div><div class="player" id="player"></div></div><div class="bodycopy"><p class="tip"></p><div class="copyColumns"><div><div class="kicker"><strong>'+p.kind+'</strong><span>'+p.tech+'</span></div>'+(src?'<div class="tools">'+src+'</div>':'')+'</div><div class="textBlock">'+p.description.map(s=>'<p class="description">'+s+'</p>').join('')+(p.note?'<p class="note">'+p.note+'</p>':'')+credits+'</div></div>'+strip+'<button class="next"><img class="nextThumb" loading="lazy" decoding="async" alt="" src="'+smallNext+'"><span>下一件作品</span><strong>'+titleOf(next)+'</strong>'+icon('arrow')+'</button></div>';
  setTitle(p);
  if(first)detail.showModal();
@@ -711,10 +749,7 @@ function showProject(p,choice,index=0){
    const mode=btn.dataset.tab;if(activeMode===mode)return;
    history.replaceState(history.state,'',address(p,mode));mount(p,mode);
  });
- all('.stillLink').forEach(btn=>btn.onclick=()=>{
-   const n=Number(btn.dataset.index);history.replaceState(history.state,'',address(p,'still',n));mount(p,'still',n);detail.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
-   $('#stillNext')?.focus({preventScroll:true});
- });
+ bindStillIndex(p);
  $('.next').onclick=()=>nextProject(1);
  mount(p,choice,index);
  // Project-navigation targets stay put. On a tall article, scaling the whole shell
@@ -741,7 +776,7 @@ function offerValleyFilm(child,frame,player,p,stamp){
 }
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
- activeMode=mode;activeFrame=0;$('#viewer').dataset.mode=mode;
+ activeMode=mode;activeFrame=0;$('#viewer').dataset.mode=mode;if(mode!=='still')markStill(-1);
  all('[data-tab]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tab===mode)));
  const pop=$('#pop');pop.hidden=mode==='live'&&!!a.custom;
  $('.tip').textContent=((mode==='live'&&a.custom!=='contact')||(mode==='film'&&p.id==='train'))?a.tip:'';
@@ -785,7 +820,7 @@ function photographs(host,stills,initial=0){
  host.innerHTML='<div class="stills"><img id="stillPhoto" alt="" draggable="false"><div class="stillCaption"><button aria-label="前一张" id="stillPrev">'+icon('arrow')+'</button><div aria-live="polite" aria-atomic="true"><span id="stillNumber"></span><strong id="stillName"></strong></div><button aria-label="后一张" id="stillNext">'+icon('arrow')+'</button></div></div>';
  let i=0;const photo=$('#stillPhoto'),next=$('#stillNext'),prev=$('#stillPrev');
  function change(n){
-  i=(n+stills.length)%stills.length;rememberFrame(activeWork,'still',i);
+  i=(n+stills.length)%stills.length;rememberFrame(activeWork,'still',i);markStill(i);
   const [file,caption]=stills[i];photo.alt=caption;photo.src=path(file);$('#pop').href=photo.src;$('#stillNumber').textContent=(i+1)+' / '+stills.length;$('#stillName').textContent=caption;
   animate(photo,[{opacity:.22,transform:'scale(1.02)'},{opacity:1,transform:'none'}],445);
  }
