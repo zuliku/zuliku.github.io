@@ -2,11 +2,11 @@
 
 [打开作品集](https://zuliku.github.io/)　·　[播放集锦](https://zuliku.github.io/#/reel)　·　[直接试玩 Nova Strike](https://zuliku.github.io/play/nova/)　·　[进入拾光之谷](https://zuliku.github.io/play/valley/)　·　[摄影札记](https://zuliku-photo.ymw20060723.chatgpt.site)
 
-[![叶铭伟的 AI 作品集，跃出海面的蓝色点阵鲸鱼](assets/whale.jpg)](https://zuliku.github.io/)
+[![叶铭伟的 AI 作品集，蓝色 Z 创作矩阵](assets/portfolio-share.jpg)](https://zuliku.github.io/)
 
 我叫叶铭伟，在江西农业大学读农林经济管理。我喜欢拍照、琢磨镜头，也用 AI Agent 做游戏、短片和日常工具。这里收录了其中 11 件作品。
 
-首页有三幅可以拨动的点阵画。移动指针，蓝鲸身上的光点会让开，点击会溅起水花。左右滑动、切换图标，或聚焦画面后按方向键，可以在「鲸跃」「环结」和「回湾」之间切换。页面底部可以涂鸦，保存自己的点阵图。
+首页的三幅互动点阵以创作矩阵为起点。指针靠近时，像素自然避让、回弹；轻触产生涟漪。左右滑动、切换图标，或聚焦画面后按方向键，可以在「矩阵」「环结」和「回湾」之间切换。页面底部还可以涂鸦、保存自己的点阵图。
 
 「回湾」来自《潜影》1966 年的晴昼场景，用 22 张原始图层和精灵图重现渡船、火车、灯塔、海鸥和人物的动作。从首页播放[约 29 秒的静音集锦](assets/showreel.mp4)，点片名就可以直接进入镜头里的作品。地理镜头见[影像与地形数据署名](assets/bering-credits.md)。
 
@@ -26,7 +26,7 @@
 [![轮到你了](assets/hello.webp)](https://zuliku.github.io/#/work/hello)
 
 - [HELLO, WORLD! · 轮到你了](https://zuliku.github.io/#/work/hello)　从字符屏幕到三维世界的颜文字冒险。试着接住最后一球，或看 33 秒精选片段。
-- [永夜列车](https://zuliku.github.io/#/work/train)　15 秒雪夜列车概念测试片，可以拖动胶片慢放。
+- [永夜列车](https://zuliku.github.io/#/work/train)　15 秒雪夜列车概念测试片，可以按原片的 360 帧逐格查看或慢放。
 - [隔海看见明年？](https://zuliku.github.io/#/work/bering)　拨动跨年时钟，或看 60 秒竖屏地理动画。
 
 ## 软件

@@ -34,6 +34,14 @@
 <script src="creation.js?v=matrix6" defer></script>
 <script src="works.js?v=matrix5" defer></script>
 <script src="gallery.js?v=reel16" defer></script>
+<noscript><style>
+ #light,#showReel,.selector,#wave,#echo,#meter,#blink,#shore,#outro,#filters,.modes,#collection,.lightbox,#art .loadingArt{display:none!important}
+ #art .sceneless{width:100%;height:auto;border-radius:20px;object-fit:cover}
+ #about{grid-template-columns:minmax(0,1fr)}
+ .plainWorks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5vw;list-style:none;margin:2rem auto 0;padding:0}
+ .plainWorks li{border-top:1px solid var(--plate)}.plainWorks a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;font-weight:600}.plainWorks small{font-size:12px;color:var(--soft);font-weight:450;white-space:nowrap}
+ @media(max-width:720px){.plainWorks{grid-template-columns:1fr}}
+</style></noscript>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -81,7 +89,7 @@
     <canvas id="echo" aria-hidden="true" hidden></canvas>
     <a id="toHarbor" href="#/work/latent" hidden>进入回湾<svg class="icon"><use href="#arrow"/></svg></a>
     <span class="loadingArt" role="status" hidden>载入回湾</span>
-    <noscript><a href="play/latent/"><img class="sceneless" src="assets/latent-harbor.png" alt="进入回湾港口"></a></noscript>
+    <noscript><a href="#work"><img class="sceneless" src="assets/latent-harbor.png" alt="回湾港口，浏览作品预览"></a></noscript>
    </div>
    <div class="selector">
     <div class="plates" role="group" aria-label="切换点阵画面">
@@ -102,7 +110,22 @@
  <div class="indexhead"><h2>精选作品<sup id="total"></sup></h2><div class="modes"><button aria-label="画廊视图" aria-pressed="true" data-mode="gallery"><svg class="icon"><use href="#grid"/></svg></button><button aria-label="列表视图" aria-pressed="false" data-mode="rows"><svg class="icon"><use href="#list"/></svg></button></div></div>
  <div id="filters" role="group" aria-label="按作品类型筛选"></div>
  <div id="collection" class="gallery" aria-label="项目列表"></div>
- <noscript>请开启 JavaScript 以浏览作品、观看实机影像和试玩游戏。</noscript>
+ <noscript>
+  <p>开启 JavaScript 可体验互动。也可以直接查看以下作品预览。</p>
+  <ul class="plainWorks">
+   <li><a href="assets/latent.mp4">潜影 · 回湾纪事 <small>实机影像 ↗</small></a></li>
+   <li><a href="assets/hello.mp4">HELLO, WORLD! · 轮到你了 <small>动画选段 ↗</small></a></li>
+   <li><a href="assets/valley.mp4">拾光之谷 <small>实机影像 ↗</small></a></li>
+   <li><a href="assets/train.mp4">永夜列车 <small>概念短片 ↗</small></a></li>
+   <li><a href="assets/snow.jpg">一片雪花的圣诞宇宙 <small>画面 ↗</small></a></li>
+   <li><a href="assets/nova.mp4">Nova Strike <small>实机影像 ↗</small></a></li>
+   <li><a href="assets/luma-proof.webp">光屿 <small>对照样片 ↗</small></a></li>
+   <li><a href="https://github.com/zuliku/classflow-study-dashboard">ClassFlow <small>早期仓库 ↗</small></a></li>
+   <li><a href="assets/moji.webp">墨记手写体 <small>样张 ↗</small></a></li>
+   <li><a href="assets/bering.mp4">隔海看见明年？ <small>地理动画 ↗</small></a></li>
+   <li><a href="assets/contact/1.webp">摄影札记 <small>照片 ↗</small></a></li>
+  </ul>
+ </noscript>
 </section>
 <canvas id="shore" aria-hidden="true"></canvas>
 <section id="about">
