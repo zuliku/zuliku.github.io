@@ -261,11 +261,25 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
 .typeControls #sample{margin:13px 0 5px;padding:16px 17px;width:100%;height:121px;min-height:80px;font:440 16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;border-radius:12px;background:#fff9;color:#19201a;resize:vertical}
 #glyphHint{color:#52584f;font-size:13px;line-height:1.58;min-height:2.7em}
 .swatches,.handActions{gap:12px}
-.swatches{margin-top:9px}
-.swatches button{width:22px;height:22px;border-radius:50%;background:var(--swatch);flex:none}
-.swatches button[aria-pressed=true]{outline:1px solid var(--swatch);outline-offset:3px}
-.swatches label{font-size:13px;white-space:nowrap;margin-left:auto;padding-left:4px}
-.swatches input{min-width:40px;width:32%;accent-color:#1a2923}
+.swatches{margin-top:9px;flex-wrap:wrap}
+.pigmentChoices{display:flex;align-items:center;gap:8px}
+.swatches button{position:relative;width:32px;height:32px;border-radius:50%;background:transparent;flex:none}
+.swatches button::before,.swatches button::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.swatches button::before{width:22px;height:22px;background:var(--swatch)}
+.swatches button[aria-pressed=true]::after{width:30px;height:30px;border:1px solid var(--swatch)}
+.swatches button:focus-visible{outline-offset:-2px}
+.typeSize{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 108px}
+.swatches label{font-size:13px;white-space:nowrap;margin-left:auto}
+.swatches input{min-width:54px;width:0;flex:1;accent-color:#1a2923}
+@media(max-width:710px),(pointer:coarse){
+ .swatches button{width:44px;height:44px}
+ .pigmentChoices{gap:4px}
+ .typeSize{min-height:40px}
+}
+@media(forced-colors:active){
+ .swatches button::before{forced-color-adjust:none}
+ .swatches button[aria-pressed=true]::after{border-color:Highlight}
+}
 .handActions{margin-top:28px}
 .handActions button,.handActions a{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:26px;background:#ffffff83;color:#213127;flex:1;font-size:14px;min-height:42px;font-weight:600}
 .handActions a{background:#263b2e;color:#fffcf3}
@@ -328,7 +342,7 @@ footer>a:last-child:hover .icon{transform:translateY(-4px)}
 @media(max-width:364px){
  .selectScene{padding:6px 8px;font-size:12px}.pageNav button,.mediaTools :is(button,a){width:29px;height:29px}
  #detail .pin{padding-inline:12px}
- .swatches,.handActions{gap:8px}.swatches button{width:20px;height:20px}
+ .swatches,.handActions{gap:8px}
 }
 @media(orientation:landscape) and (max-height:550px){
  #detail{--detail-top:0px;padding:0}#detail .shell{border-radius:0}#detail .pin{padding:8px 16px;min-height:0;border-radius:0}

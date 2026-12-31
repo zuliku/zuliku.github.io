@@ -120,8 +120,14 @@
     if(mode===3)hover=false;
     pads.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
     panel.classList.toggle('drawing',mode===3);clear.hidden=i!==3;
+    panel.setAttribute('role',mode===3?'application':'button');
+    panel.setAttribute('aria-label',mode===3?'涂鸦画板。方向键移动，空格或回车点亮或擦除，Tab 离开画板。':'点阵画板，'+phases[i]+'。按空格或回车切换图案，也可使用下方的涂鸦按钮。');
     info.textContent=phases[i];
     wake();
+  }
+  function announceCursor(){
+    const label='第 '+(ay+1)+' 行，第 '+(ax+1)+' 列，'+(ink[ay*cols+ax]?'已点亮':'未点亮');
+    if(info.textContent!==label)info.textContent=label;
   }
   function draw(force=false){
     const active=dots[mode],target=tints[mode],fixed=force||suspended||calm.matches||mode===3;
@@ -196,18 +202,24 @@
   panel.onpointerleave=()=>{hover=false;dirty=true;wake()};
   panel.onclick=()=>{if(mode!==3)choose((mode+1)%3)};
   panel.onkeydown=e=>{
-    const key=e.key; if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(key))return;
+    const key=e.key; if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(key))return;
     e.preventDefault();
     if(mode!==3){choose((mode+(key==='ArrowLeft'?2:1))%3);return}
     kbd=true;
     ax=Math.min(cols-1,Math.max(0,ax+(key==='ArrowRight')-(key==='ArrowLeft')));
     ay=Math.min(rows-1,Math.max(0,ay+(key==='ArrowDown')-(key==='ArrowUp')));
-    if(key===' '||key==='Enter')ink[ay*cols+ax]=1-ink[ay*cols+ax];
-    dirty=true;wake();
+    if((key===' '||key==='Enter')&&!e.repeat)ink[ay*cols+ax]=1-ink[ay*cols+ax];
+    announceCursor();dirty=true;wake();
   };
+  panel.addEventListener('focus',()=>{if(mode===3&&panel.matches(':focus-visible')){kbd=true;announceCursor();dirty=true;wake()}});
   panel.addEventListener('blur',()=>{kbd=false;dirty=true;wake()});
-  pads.forEach((b,i)=>b.onclick=()=>choose(i));
-  clear.onclick=()=>{ink.fill(0);dirty=true;wake()};
+  pads.forEach((b,i)=>b.onclick=e=>{
+    choose(i);
+    // Keyboard/assistive activation intentionally enters the drawing surface.
+    // Physical pointer selection never moves or scrolls focus away from its button.
+    if(i===3&&e.detail===0){kbd=true;panel.focus();announceCursor();dirty=true;wake()}
+  });
+  clear.onclick=()=>{ink.fill(0);info.textContent='涂鸦已清空';dirty=true;wake()};
   download.href='#save';
   download.onclick=()=>{
     draw(true);

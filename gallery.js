@@ -417,7 +417,7 @@ function letterpress(host){
  const examples=['见字如面。\n今天的风很温柔，海边有光。','平平安安，岁岁年年。\n新年快乐！','清晨，薄雾。\n几只白鸭游过石桥。','你好，世界。\n很高兴和你相遇。'];
  const colors=['#25292d','#244c82','#2b6255','#a03829'];
  const repertoire=new Set(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×—‘’“”…　、。〈〉《》「」『』【】一七万三上下不与世业丛东两个中为主久么义之乐九也乡了事二于云五些产亮亲人亿今从他代以们会伟似但体何作你使停健元先光党入全八公六关其内再写军农冬几出分切创利别到制前力加动化北区十千午南卧原去又及友反发变叠口只可台右叶各合吉同后向吗吧吴呀周命和品哈啊喜四回因国图圣在地墨处夏外多夜大天太她好如子字学它宇安宙定实家对小少就层屋展山屿岁峦工左己已巷希常平年并幸应店度康建开式张当形影很徐得心快怎性总情想意感愿慢成我或所手把拾提政故散数文新方旁无日旦早时明昏星春昨是晚晨晴晶更最月有朋朗望期未本朵机李条来杨林柔样桂桥梦檐次欢欣欧正此步比民气水永江没法波泪活浪海润清渐温游湾满滴漫漾潜点热然照爱片物猫王现珠球理生用由电界白百的皆盈直相看真眶着知石社祝祥福秋种秒程空窗立笔第等类系纪纸纹线组经结给美者而能自色节芦花苇落蒙蓝薄行表西要见解计记设试诞说请谢谷负质资赵起路身轻边过迎运还这进远送通逢遇道那部郭都里重量钻铭锦长问间阳阵阻陈集雨雪零雾面革顺颗题风飘香高鸭黄！％（）＋，－０１２３４５６７８９：；＝？＠～￥");
- host.innerHTML='<div class="writing"><div class="slip"><canvas id="message" width="1440" height="850" role="img" aria-label="手写纸笺预览"></canvas></div><div class="typeControls"><div class="handTitle"><label for="sample" id="sampleLabel">写一张纸笺</label><button id="another">换一句</button></div><textarea maxlength="72" id="sample" rows="3" spellcheck="false" aria-label="输入试写内容"></textarea><div id="glyphHint" aria-live="polite"></div><div class="swatches" role="group" aria-label="墨色">'+colors.map((color,i)=>'<button data-pigment="'+i+'" style="--swatch:'+color+'" aria-label="'+['墨黑','深蓝','松绿','朱砂'][i]+'" aria-pressed="'+(i===0)+'"></button>').join('')+'<label for="em">字号</label><input type="range" id="em" value="86" min="54" max="128" aria-label="字号"></div><div class="handActions"><button id="rewrite">换个写法</button><a id="keep" download="zuliku-note.png" href="#keep">'+icon('saveIcon')+'存为图片</a></div></div></div>';
+ host.innerHTML='<div class="writing"><div class="slip"><canvas id="message" width="1440" height="850" role="img" aria-label="手写纸笺预览"></canvas></div><div class="typeControls"><div class="handTitle"><label for="sample" id="sampleLabel">写一张纸笺</label><button id="another">换一句</button></div><textarea maxlength="72" id="sample" rows="3" spellcheck="false" aria-label="输入试写内容"></textarea><div id="glyphHint" aria-live="polite"></div><div class="swatches"><div class="pigmentChoices" role="group" aria-label="墨色">'+colors.map((color,i)=>'<button data-pigment="'+i+'" style="--swatch:'+color+'" aria-label="'+['墨黑','深蓝','松绿','朱砂'][i]+'" aria-pressed="'+(i===0)+'"></button>').join('')+'</div><div class="typeSize"><label for="em">字号</label><input type="range" id="em" value="86" min="54" max="128" aria-label="字号"></div></div><div class="handActions"><button id="rewrite">换个写法</button><a id="keep" download="zuliku-note.png" href="#keep">'+icon('saveIcon')+'存为图片</a></div></div></div>';
  const canvas=$('#message'),context=canvas.getContext('2d'),sample=$('#sample'),size=$('#em'),hint=$('#glyphHint');
  // Keep only one normal-size sheet while this writing desk is open.
  let paper=null,cachePaper=!!context?.drawImage;
@@ -832,22 +832,32 @@ function showProject(p,choice,index=0){
  if(first)animate($('.shell'),[{opacity:.45},{opacity:1}],245);
  else animate($('.bodycopy'),[{opacity:.48},{opacity:1}],240);
 }
-// The valley itself reports an unavailable WebGL2 renderer. Do not probe another
-// context, guess from device names, or treat a recoverable context loss as failure.
+// An explicit missing scene keeps the original artwork and an existing alternate
+// instead of presenting a 404 page as the project. A slow load remains retryable.
+function recoverScene(frame,player,p,stamp,message){
+ if(session!==stamp||!frame.isConnected)return;
+ const focused=document.activeElement===frame,uri=frame.getAttribute('src');
+ frame.onload=frame.onerror=null;frame.remove();player.classList.remove('in','loadError');player.classList.add('sceneUnavailable');
+ player.querySelector('.loading')?.remove();player.querySelector('.externalFallback')?.remove();
+ const slate=document.createElement('div'),note=document.createElement('p'),watch=document.createElement('a');
+ slate.className='sceneRecovery';note.setAttribute('role','status');note.textContent=message;
+ watch.className='recoverFilm';const mode=p.video?'film':p.still?.length?'still':'';
+ if(mode){
+   watch.href=address(p,mode);watch.innerHTML=icon(mode==='film'?'play':'grid')+(mode==='film'?(archive[p.id].movie==='实机'?'看实机片段':'看片段'):'浏览剧照');
+   watch.onclick=e=>{
+     if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+     e.preventDefault();if(!detail.open||activeWork!==p||session!==stamp)return;
+     history.replaceState(history.state,'',address(p,mode));mount(p,mode);$('[data-tab="'+mode+'"]')?.focus({preventScroll:true});
+   };
+ }else{watch.href=uri;watch.target='_blank';watch.rel='noopener noreferrer';watch.innerHTML=icon('launch')+'在新窗口打开'}
+ slate.append(note,watch);player.append(slate);$('.tip').textContent='';if(focused)watch.focus({preventScroll:true});
+}
+// The valley itself reports an unavailable WebGL2 renderer. Do not guess from the
+// device name or treat a recoverable context loss as failure.
 function offerValleyFilm(child,frame,player,p,stamp){
  const loading=child.getElementById('loading'),status=child.getElementById('loadtext');
  if(p.id!=='valley'||!p.video||!loading||loading.hidden||status?.textContent.trim()!=='请用开启了硬件加速的 Chrome 或 Edge 打开。')return false;
- frame.onload=null;frame.remove();player.classList.add('sceneUnavailable');
- player.querySelector('.loading')?.remove();player.querySelector('.externalFallback')?.remove();
- const slate=document.createElement('div'),note=document.createElement('p'),watch=document.createElement('a');
- slate.className='sceneRecovery';note.setAttribute('role','status');note.textContent='当前浏览器未能启动 3D 漫游。';
- watch.className='recoverFilm';watch.href=address(p,'film');watch.innerHTML=icon('play')+'看实机片段';
- watch.onclick=e=>{
-   if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-   e.preventDefault();if(!detail.open||activeWork!==p||session!==stamp)return;
-   history.replaceState(history.state,'',address(p,'film'));mount(p,'film');$('[data-tab="film"]')?.focus({preventScroll:true});
- };
- slate.append(note,watch);player.append(slate);$('.tip').textContent='';return true;
+ recoverScene(frame,player,p,stamp,'当前浏览器未能启动 3D 漫游。');return true;
 }
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
@@ -865,7 +875,8 @@ function mount(p,mode,index=0){
     clearTimeout(slow);player.classList.remove('loadError');player.classList.add('in');
     try{
      const child=f.contentDocument,cw=f.contentWindow;
-     if(!child||/404|site not found/i.test(child.title))throw Error('404');
+     if(child&&/404|site not found/i.test(child.title)){recoverScene(f,player,p,stamp,'暂时无法载入场景。');return}
+     if(!child)throw Error('Scene unavailable');
      if(p.id==='valley'&&offerValleyFilm(child,f,player,p,stamp))return;
      if(p.id==='nova')child.addEventListener('visibilitychange',()=>{
        if(child.hidden&&cw.game?.state==='PLAYING')cw.game.pauseGame?.();
@@ -877,7 +888,8 @@ function mount(p,mode,index=0){
     }catch{player.classList.add('loadError')}
    };
    slow=setTimeout(()=>{if(!player.classList.contains('in')&&session===stamp)player.classList.add('loadError')},14000);
-   unbind.push(()=>{clearTimeout(slow);f.onload=null});
+   f.onerror=()=>{clearTimeout(slow);recoverScene(f,player,p,stamp,'暂时无法载入场景。')};
+   unbind.push(()=>{clearTimeout(slow);f.onload=f.onerror=null});
    const help=document.createElement('a');help.className='externalFallback';help.href=uri;help.target='_blank';help.rel='noopener noreferrer';help.textContent='在新窗口打开';player.append(f,help);
  }else if(mode==='film'){
    pop.href=path(p.video);
@@ -953,13 +965,18 @@ $('.previous').onclick=()=>nextProject(-1);$('.forward').onclick=()=>nextProject
 detail.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 detail.onclick=e=>{if(e.target===detail)dismiss()};$('.close').onclick=dismiss;
 document.addEventListener('keydown',e=>{
- if(!detail.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.defaultPrevented)return;
- if(e.target.closest?.('input,textarea,video,select,[contenteditable]'))return;
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-  e.preventDefault();const step=e.key==='ArrowRight'?1:-1;
-  if($('#stillNext')&&!$('#stillNext').hidden)(step===1?$('#stillNext'):$('#stillPrev')).click();
-  else if(!detail.classList.contains('theater'))nextProject(step);
+ if(!detail.open||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.repeat||e.defaultPrevented)return;
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ const step=e.key==='ArrowRight'?1:-1,focus=e.target;
+ // Local controls own their keys. The header arrows explicitly navigate works;
+ // the frame arrows explicitly navigate images, without changing the work.
+ if(focus.closest?.('.pageNav .previous,.pageNav .forward')){
+  if(!detail.classList.contains('theater')){e.preventDefault();nextProject(step)}return;
  }
+ const frameKey=focus.closest?.('#stillPrev,#stillNext');
+ if(!frameKey&&focus.closest?.('button,a,input,textarea,video,select,[contenteditable],[role="button"],[role="slider"]'))return;
+ if($('#stillNext')&&!$('#stillNext').hidden){e.preventDefault();(step===1?$('#stillNext'):$('#stillPrev')).click()}
+ else if(!detail.classList.contains('theater')){e.preventDefault();nextProject(step)}
 });
 window.addEventListener('hashchange',route);
 route();
