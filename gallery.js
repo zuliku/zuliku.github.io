@@ -303,8 +303,9 @@ function horizontalSwipe(el,step){
    if(Math.abs(dx)>=34&&Math.abs(dx)>Math.abs(dy)*1.3)step(Math.sign(dx));
  };
 }
-function contactSheet(host,p){
- const scenes=[['梦','2025','#4b616f'],['山水慢信','庐山 · 2025','#827e69'],['残荷','温州 · 2025','#3b4633'],['云染','温州 · 2025','#256a9e'],['梦','南昌 · 2024','#c49c73'],['西湾海岸','温州 · 2025','#7f8183'],['噬天','庐山 · 2025','#2d3955'],['半月','南昌 · 2025','#18191d']];
+const contactPrints=[['梦','2025','#4b616f'],['山水慢信','庐山 · 2025','#827e69'],['残荷','温州 · 2025','#3b4633'],['云染','温州 · 2025','#256a9e'],['梦','南昌 · 2024','#c49c73'],['西湾海岸','温州 · 2025','#7f8183'],['噬天','庐山 · 2025','#2d3955'],['半月','南昌 · 2025','#18191d']];
+function contactSheet(host,p,initial=0){
+ const scenes=contactPrints;
  const url=i=>'assets/contact/'+(i+1)+'.webp',pad=n=>String(n).padStart(2,'0');
  host.innerHTML='<div class="photoAlbum"><div class="imageWell"><img id="negative" draggable="false" alt=""><button class="photoBack" id="stillPrev" aria-label="上一张照片">'+icon('arrow')+'</button><button class="photoForward" id="stillNext" aria-label="下一张照片">'+icon('arrow')+'</button></div><div class="photoCaption" aria-live="polite" aria-atomic="true"><span id="shotNo"></span><strong id="shotName"></strong><span id="shotYear"></span></div><div class="contactStrip" role="group" aria-label="选择照片">'+scenes.map(([name,year],i)=>'<button aria-label="第 '+(i+1)+' 张，'+name+'，'+year+'" aria-pressed="false"><img loading="lazy" decoding="async" src="'+url(i)+'" alt=""></button>').join('')+'</div></div>';
  const img=$('#negative'),album=host.querySelector('.photoAlbum'),strip=host.querySelector('.contactStrip'),keys=[...strip.children];
@@ -312,7 +313,7 @@ function contactSheet(host,p){
  function show(n){
    const len=scenes.length,i=(n+len)%len;if(current===i)return;
    const first=current<0,dir=first?0:(i===(current+1)%len?1:i===(current+len-1)%len?-1:Math.sign(i-current));
-   const [name,year,tone]=scenes[i];current=i;album.style.setProperty('--print-tone',tone);
+   const [name,year,tone]=scenes[i];current=i;rememberFrame(p,'live',i);album.style.setProperty('--print-tone',tone);
    img.src=url(i);img.alt=name+'，'+year;
    $('#shotNo').textContent=pad(i+1)+' / '+pad(len);$('#shotName').textContent=name;$('#shotYear').textContent=year;
    keys.forEach((key,j)=>{const selected=i===j;key.setAttribute('aria-pressed',String(selected));key.tabIndex=selected?0:-1});
@@ -325,10 +326,10 @@ function contactSheet(host,p){
  keys.forEach((button,i)=>button.onclick=()=>show(i));
  strip.onkeydown=e=>{
    const delta={ArrowLeft:-1,ArrowRight:1,Home:-current,End:keys.length-1-current}[e.key];
-   if(delta===undefined||e.altKey||e.ctrlKey||e.metaKey)return;e.preventDefault();show(current+delta);keys[current].focus({preventScroll:true});
+   if(delta===undefined||e.altKey||e.ctrlKey||e.metaKey)return;e.preventDefault();if(e.repeat)return;show(current+delta);keys[current].focus({preventScroll:true});
  };
  $('#stillPrev').onclick=()=>show(current-1);$('#stillNext').onclick=()=>show(current+1);
- horizontalSwipe(img,d=>show(current+d));show(0);
+ horizontalSwipe(img,d=>show(current+d));show(initial);
 }
 function projector(host,film){
  const reel=document.createElement('div');
@@ -457,7 +458,7 @@ const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>
 const modeFor=p=>{const a=archive[p.id];return a.route||a.custom?'live':p.video?'film':'still'};
 const modesFor=p=>[...((archive[p.id].route||archive[p.id].custom)?['live']:[]),...(p.video?['film']:[]),...(p.still?.length?['still']:[])];
 const unbind=[];
-let activeWork=null,activeMode='',group=projects,clickedAt=0,session=0;
+let activeWork=null,activeMode='',activeFrame=0,group=projects,clickedAt=0,session=0;
 function clearClip(el){
  for(const v of el.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load();v.remove()}
 }
@@ -560,7 +561,16 @@ modeButtons.forEach(b=>b.onclick=()=>rearrange(filter,b.dataset.mode));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFlights();for(const card of cards.values())card.rest()}});
 reduce.addEventListener?.('change',()=>{if(reduce.matches){stopFlights();for(const card of cards.values())card.rest()}});
 showGroup(false,false);
-function address(p,choice=''){return '#/work/'+p.id+((choice&&choice!==modeFor(p))?'/'+choice:'')}
+function frameCount(p,mode){return mode==='still'?(p.still?.length||0):mode==='live'&&archive[p.id].custom==='contact'?contactPrints.length:0}
+function address(p,choice='',frame=0){
+ const main=modeFor(p),mode=choice||main,number=frame>0&&frame<frameCount(p,mode)?'/'+(frame+1):'';
+ return '#/work/'+p.id+(mode!==main?'/'+mode:'')+number;
+}
+function rememberFrame(p,mode,index){
+ activeFrame=index;const hash=address(p,mode,index);
+ // Updating the displayed print must not turn Back into a walk through the entire album.
+ if(location.hash!==hash){try{history.replaceState(history.state,'',hash)}catch{}}
+}
 function visit(id,choice='',trigger=document.activeElement){
  const p=projects.find(x=>x.id===id);if(!p)return;
  stopFlights();
@@ -602,10 +612,10 @@ function nextProject(dir){
  history.replaceState(history.state,'',address(p));route();
 }
 const outbound=(url,txt)=>'<a class="primary" href="'+url+'" target="_blank" rel="noopener noreferrer">'+txt+icon('launch')+'</a>';
-function showProject(p,choice){
+function showProject(p,choice,index=0){
  const modes=modesFor(p),first=!detail.open,keepNav=!first&&document.activeElement?.closest('.pageNav')?document.activeElement:null;
  if(!modes.includes(choice))choice=modes[0];
- if(p===activeWork&&detail.open){if(choice!==activeMode)mount(p,choice);return}
+ if(p===activeWork&&detail.open){if(choice!==activeMode||index!==activeFrame)mount(p,choice,index);return}
  group=projects.filter(z=>filter==='全部'||z.category===filter);if(!group.includes(p))group=projects;
  closeFull();cleanup();clearClip(grid);activeWork=p;
  const dest=archive[p.id],next=group[(group.indexOf(p)+1)%group.length];
@@ -626,16 +636,16 @@ function showProject(p,choice){
    history.replaceState(history.state,'',address(p,mode));mount(p,mode);
  });
  all('.stillLink').forEach(btn=>btn.onclick=()=>{
-   history.replaceState(history.state,'',address(p,'still'));mount(p,'still',Number(btn.dataset.index));detail.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
+   const n=Number(btn.dataset.index);history.replaceState(history.state,'',address(p,'still',n));mount(p,'still',n);detail.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
    $('#stillNext')?.focus({preventScroll:true});
  });
  $('.next').onclick=()=>nextProject(1);
- mount(p,choice);
+ mount(p,choice,index);
  animate(first?$('.shell'):$('article'),[{opacity:.35,transform:'translateY(28px) scale(.982)'},{opacity:1,transform:'none'}],490);
 }
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
- activeMode=mode;$('#viewer').dataset.mode=mode;
+ activeMode=mode;activeFrame=0;$('#viewer').dataset.mode=mode;
  all('[data-tab]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tab===mode)));
  const pop=$('#pop');pop.hidden=mode==='live'&&!!a.custom;
  $('.tip').textContent=((mode==='live'&&a.custom!=='contact')||(mode==='film'&&p.id==='train'))?a.tip:'';
@@ -670,7 +680,7 @@ function mount(p,mode,index=0){
  }else if(mode==='still')photographs(player,p.still,index);
  else if(a.custom==='hand'&&canDraw)letterpress(player);
  else if(a.custom==='hand')player.innerHTML='<img src="assets/moji.webp" alt="墨记手写体样张" style="max-width:100%;max-height:60vh;margin:auto">';
- else if(a.custom==='contact')contactSheet(player,p);
+ else if(a.custom==='contact')contactSheet(player,p,index);
  animate(player,[{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],300);
  unbind.push(()=>{player.className='player'});
 }
@@ -678,7 +688,7 @@ function photographs(host,stills,initial=0){
  host.innerHTML='<div class="stills"><img id="stillPhoto" alt="" draggable="false"><div class="stillCaption"><button aria-label="前一张" id="stillPrev">'+icon('arrow')+'</button><div aria-live="polite" aria-atomic="true"><span id="stillNumber"></span><strong id="stillName"></strong></div><button aria-label="后一张" id="stillNext">'+icon('arrow')+'</button></div></div>';
  let i=0;const photo=$('#stillPhoto'),next=$('#stillNext'),prev=$('#stillPrev');
  function change(n){
-  i=(n+stills.length)%stills.length;
+  i=(n+stills.length)%stills.length;rememberFrame(activeWork,'still',i);
   const [file,caption]=stills[i];photo.alt=caption;photo.src=path(file);$('#pop').href=photo.src;$('#stillNumber').textContent=(i+1)+' / '+stills.length;$('#stillName').textContent=caption;
   animate(photo,[{opacity:.22,transform:'scale(1.02)'},{opacity:1,transform:'none'}],445);
  }
@@ -688,14 +698,19 @@ function photographs(host,stills,initial=0){
  change(initial);
 }
 function route(){
- const [,key,choice]=location.hash.match(/^#\/work\/([a-z0-9]+)(?:\/(live|film|still))?$/)||[];
+ const [,key,choice,page]=location.hash.match(/^#\/work\/([a-z0-9]+)(?:\/(live|film|still))?(?:\/(-?\d+))?\/?$/)||[];
  const isReel=location.hash==='#/reel';
  if(!isReel&&reel.open)stopReel();
  const p=projects.find(x=>x.id===key);
- if(p){showProject(p,choice||modeFor(p));return}
+ if(p){
+  const mode=modesFor(p).includes(choice)?choice:modeFor(p),n=Number(page),count=frameCount(p,mode);
+  const index=page!==undefined&&Number.isInteger(n)&&n>=1&&n<=count?n-1:0;
+  if(page!==undefined){const canonical=address(p,mode,index);if(canonical!==location.hash)history.replaceState(history.state,'',canonical)}
+  showProject(p,mode,index);return;
+ }
  if(detail.open){
   const fallbackCard=cards.get(activeWork?.id)?.link,trigger=lastFocused?.isConnected?lastFocused:fallbackCard?.isConnected?fallbackCard:filterBar.querySelector('[aria-pressed=true]');
-  closeFull();cleanup();detail.close();$('article').replaceChildren();activeWork=null;activeMode='';lastFocused=null;
+  closeFull();cleanup();detail.close();$('article').replaceChildren();activeWork=null;activeMode='';activeFrame=0;lastFocused=null;
   document.title='zuliku — 叶铭伟的 AI 作品集';trigger?.focus({preventScroll:true});wake();
  }
  if(isReel)startReel();
