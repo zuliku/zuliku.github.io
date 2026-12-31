@@ -92,3 +92,7 @@ nav button[aria-pressed=true] b,nav button[aria-pressed=true] small{color:var(--
 }
 @media(max-height:335px){.date,#signal{display:none}#type{max-width:82px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:340px){
+ nav button{gap:4px}
+ nav img{width:clamp(30px,11.3vw,38px)}
+}
