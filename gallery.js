@@ -247,7 +247,7 @@ window.addEventListener('load',()=>{
  if(window.requestIdleCallback)window.requestIdleCallback(prepareReel,{timeout:2400});else setTimeout(prepareReel,1900);
 },{once:true});
 const cuts=[[0,'latent'],[5.625,'bering'],[8.25,'train'],[13.25,'valley'],[17.75,'hello'],[23.5,'nova'],[26.3541667,'hello']];
-let chapter=-1,pendingSeek=null,reelEnter=null;
+let chapter=-1,linkChapter=-1,linkLocked=false,pendingSeek=null,reelEnter=null;
 function revealChapter(button){
  if(!button||chapters.scrollWidth<=chapters.clientWidth+1)return;
  const a=chapters.getBoundingClientRect(),b=button.getBoundingClientRect();
@@ -260,19 +260,36 @@ chapters.addEventListener('keydown',event=>{
  const n=({ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(buttons.length-1,i+1),Home:0,End:buttons.length-1})[event.key];
  if(n===undefined)return;event.preventDefault();if(n!==i){buttons[n].focus({preventScroll:true});revealChapter(buttons[n])}
 });
-function cue(forced){
- if(pendingSeek!==null&&!Number.isInteger(forced))return;
- const i=Number.isInteger(forced)?forced:cuts.reduce((n,[start],k)=>montage.currentTime>=start?k:n,0);
- if(i===chapter)return;
- chapter=i;
+function showReelLink(i){
+ if(i===linkChapter||i<0)return;
+ linkChapter=i;
  const current=projects.find(p=>p.id===cuts[i][1]);
  atTime.href='#/work/'+current.id;
  atTime.querySelector('span').textContent=current.name;
  atTime.setAttribute('aria-label','打开 '+current.name);
- Array.from(chapters.children).forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
- if(Number.isInteger(forced)||!chapters.contains(document.activeElement))revealChapter(chapters.children[i]);
  animate(atTime,[{opacity:.28,transform:'translateY(4px)'},{opacity:1,transform:'none'}],285);
 }
+function cue(forced){
+ if(!reel.open||(pendingSeek!==null&&!Number.isInteger(forced)))return;
+ const i=Number.isInteger(forced)?forced:cuts.reduce((n,[start],k)=>montage.currentTime>=start?k:n,0);
+ if(i===chapter)return;
+ chapter=i;
+ if(!linkLocked)showReelLink(i);
+ Array.from(chapters.children).forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
+ if(Number.isInteger(forced)||!chapters.contains(document.activeElement))revealChapter(chapters.children[i]);
+}
+// The destination announced to a keyboard visitor must remain the actual link,
+// even if they explicitly resume the video while that link is still focused.
+atTime.addEventListener('focus',()=>{
+ if(!reel.open||!atTime.matches(':focus-visible'))return;
+ linkLocked=true;
+ if(!montage.paused)montage.pause();
+});
+atTime.addEventListener('blur',()=>{
+ if(!linkLocked)return;
+ linkLocked=false;
+ if(reel.open)showReelLink(chapter);
+});
 function startReel(){
  if(reel.open)return;
  if(!chapters.children.length){
@@ -292,7 +309,7 @@ function startReel(){
  $('#reelError').hidden=true;
  document.title='作品集锦 / zuliku';
  clearClip(grid);prepareReel();reelPoster.hidden=false;reelPoster.classList.remove('ready');montage.poster=montage.dataset.poster;pendingSeek=null;reel.showModal();$('#endReel').focus({preventScroll:true});wake();
- montage.src='assets/showreel.mp4';chapter=-1;cue(0);
+ montage.src='assets/showreel.mp4';chapter=linkChapter=-1;linkLocked=false;cue(0);
  montage.play().catch(()=>{});
  reelEnter?.cancel?.();reelEnter=animate($('.cinema'),[{opacity:.45},{opacity:1}],330);
 }
@@ -301,7 +318,7 @@ function restoreReelFocus(){
 }
 function stopReel(restore=true){
  if(!reel.open)return;
- reelEnter?.cancel?.();reelEnter=null;pendingSeek=null;montage.pause();montage.removeAttribute('src');montage.load();reelPoster.hidden=true;reelPoster.classList.remove('ready');
+ reelEnter?.cancel?.();reelEnter=null;pendingSeek=null;linkLocked=false;linkChapter=-1;montage.pause();montage.removeAttribute('src');montage.load();reelPoster.hidden=true;reelPoster.classList.remove('ready');
  document.title='zuliku — 叶铭伟的 AI 作品集';
  reel.close();wake();if(restore)restoreReelFocus();
 }
@@ -326,7 +343,7 @@ montage.addEventListener('loadedmetadata',()=>{
 montage.addEventListener('error',()=>{if(reel.open)$('#reelError').hidden=false});
 atTime.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
- e.preventDefault();const key=cuts[chapter][1],fromHome=history.state?.reel;stopReel(false);
+ e.preventDefault();if(linkChapter<0)return;const key=cuts[linkChapter][1],fromHome=history.state?.reel;stopReel(false);
  lastFocused=$('#showReel');
  history.replaceState(fromHome?{work:true}:null,'','#/work/'+key);route();
 };
@@ -847,7 +864,7 @@ function recoverScene(frame,player,p,stamp,message){
    watch.onclick=e=>{
      if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
      e.preventDefault();if(!detail.open||activeWork!==p||session!==stamp)return;
-     history.replaceState(history.state,'',address(p,mode));mount(p,mode);$('[data-tab="'+mode+'"]')?.focus({preventScroll:true});
+     history.replaceState(history.state,'',address(p,mode));mount(p,mode);detail.scrollTop=0;$('[data-tab="'+mode+'"]')?.focus({preventScroll:true});
    };
  }else{watch.href=uri;watch.target='_blank';watch.rel='noopener noreferrer';watch.innerHTML=icon('launch')+'在新窗口打开'}
  slate.append(note,watch);player.append(slate);$('.tip').textContent='';if(focused)watch.focus({preventScroll:true});
