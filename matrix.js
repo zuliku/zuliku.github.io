@@ -77,7 +77,7 @@
     const dot=(2*p.j+6+b)*hashStride+2*p.i+6+a;
     for(let j=0;j<3;j++)for(let i=0;i<3;i++){
       const ox=order[i],oy=order[j],index=dot+ox+oy*hashStride;
-      if(occupied[index]===0){occupied[index]=1;return [(a+ox)*gap*.5,(b+oy)*gap*.5]}
+      if(occupied[index]===0){occupied[index]=1;return [dx*.68+(a+ox)*gap*.16,dy*.68+(b+oy)*gap*.16]}
     }
     return [dx,dy];
   }
@@ -87,7 +87,7 @@
     const live=mouse.on&&!reduced.matches;
     const elapsed=!reduced.matches?(now-epoch)/1000:0;
     const tight=elapsed>=0&&elapsed<1.1&&epoch>0&&!reduced.matches;
-    if(live||tight)moving=26;
+    if(live||tight)moving=40;
     else if(moving>0)moving--;
     const time=reduced.matches?0:now*.00077;
     while(trail.length&&now-trail[0].stamp>360)trail.shift();
@@ -124,7 +124,7 @@
           const ax=p.x-mouse.x,ay=p.y-mouse.y,d2=ax*ax+ay*ay;
           if(live&&d2<limit){
             const d=Math.sqrt(d2)||.01,u=1-d2/limit;
-            const reachOut=Math.sqrt(d2+r*r*u*u),a=Math.atan2(ay,ax)+.115*u*depart;
+            const reachOut=Math.sqrt(d2+r*r*u*u),a=Math.atan2(ay,ax)+.075*u*depart;
             [shiftX,shiftY]=freeSlot(p,Math.cos(a)*reachOut-ax,Math.sin(a)*reachOut-ay);
             light=Math.max(light,(.10+.9*u*u)*(.12+.88*p.gutter));
           }
@@ -145,8 +145,8 @@
           }
         }
         if(!forced&&moving>0&&(shiftX||shiftY||p.dx||p.dy)){
-          const decay=Math.pow(.68,dt);
-          p.vx=(p.vx+(shiftX-p.dx)*.16*dt)*decay;p.vy=(p.vy+(shiftY-p.dy)*.16*dt)*decay;
+          const decay=Math.pow(.76,dt);
+          p.vx=(p.vx+(shiftX-p.dx)*.115*dt)*decay;p.vy=(p.vy+(shiftY-p.dy)*.115*dt)*decay;
           p.dx+=p.vx*dt;p.dy+=p.vy*dt;
           if(Math.abs(p.dx)+Math.abs(p.dy)+Math.abs(p.vx)+Math.abs(p.vy)<.16)p.dx=p.dy=p.vx=p.vy=0;
         }else if(forced||moving<=0){p.dx=p.dy=p.vx=p.vy=0}
@@ -208,14 +208,14 @@
        if(trail.length>5)trail.shift();
     }
     mouse.x=e.clientX-b.left;mouse.y=e.clientY-b.top;mouse.on=true;
-    mouse.touch=e.pointerType==='touch'?performance.now()+460:0;moving=32;
+    mouse.touch=e.pointerType==='touch'?performance.now()+460:0;moving=40;
   }
   function away(){if(!mouse.touch)mouse.on=false}
   function ripple(e){
     if(reduced.matches||!running||detached)return;
     if(e&&Number.isFinite(e.clientX))point(e);
     else{mouse.x=center.x;mouse.y=center.y;mouse.on=false}
-    counter++;epoch=performance.now();moving=32;
+    counter++;epoch=performance.now();moving=40;
   }
   root.addEventListener('pointermove',point,{passive:true});
   root.addEventListener('pointerleave',away);root.addEventListener('pointercancel',away);
