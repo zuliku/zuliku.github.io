@@ -506,7 +506,22 @@ filterBar.setAttribute('aria-controls',grid.id);
 modeButtons.forEach(b=>b.setAttribute('aria-controls',grid.id));
 let view=grid.classList.contains('rows')?'rows':'gallery';
 const flights=new Set();
-function cardFor(p){
+// Gallery-only derivatives. Original images remain available inside each work and as high-DPR candidates.
+const posterDimensions={"latent":[960,540,[480]],"hello":[1920,1080,[480,960]],"valley":[1440,860,[480,960]],"train":[1920,868,[480,960]],"snow":[1536,864,[480,960]],"nova":[1280,720,[480,960]],"luma":[1800,1149,[480,960]],"classflow":[512,512,[]],"moji":[1456,1800,[480,960]],"bering":[810,1440,[480]],"photo":[1200,750,[480,960]]};
+function posterSizes(index,count){
+ if(view==='rows')return '(max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
+ const small=count===11&&index>=2&&index<=4;
+ return '(max-width:720px) 88vw, (max-width:1120px) 42vw, '+(small?'(max-width:2200px) 27vw, 580px':'(max-width:2200px) 42vw, 910px');
+}
+function cardPoster(p,index,count){
+ const entry=posterDimensions[p.id];if(!entry)return '';
+ const [w,h,widths]=entry;
+ if(!widths.length)return ' width="'+w+'" height="'+h+'"';
+ const candidates=widths.map(n=>'assets/thumbs/'+p.id+'-'+n+'.webp '+n+'w');
+ if(!widths.includes(w))candidates.push(path(p.poster)+' '+w+'w');
+ return ' width="'+w+'" height="'+h+'" srcset="'+candidates.join(', ')+'" sizes="'+posterSizes(index,count)+'"';
+}
+function cardFor(p,index=0,count=projects.length){
  if(cards.has(p.id))return cards.get(p.id);
  const a=archive[p.id],m=modeFor(p),live=m==='live',action=live?a.play:'播放';
  const slot=document.createElement('div'),link=document.createElement('a'),extra=plate(p.id);
@@ -514,7 +529,7 @@ function cardFor(p){
  link.href='#/work/'+p.id;link.setAttribute('aria-label',titleOf(p)+'，'+p.kind+'，'+action);
  const clip=a.runtime?'<span class="runtime" aria-hidden="true">'+icon('play')+a.runtime+'</span>':'';
  const number=String(projects.indexOf(p)+1).padStart(2,'0');
- link.innerHTML='<span class="archiveNo" aria-hidden="true">'+number+'</span><div class="poster"><img loading="lazy" decoding="async" alt="" src="'+path(p.poster)+'">'+extra+clip+'</div><div class="info"><h3>'+titleOf(p)+'</h3><small>'+p.kind+'</small></div><span class="cardCue" aria-hidden="true"><span>'+action+'</span>'+icon(live?'arrow':'play')+'</span>';
+ link.innerHTML='<span class="archiveNo" aria-hidden="true">'+number+'</span><div class="poster"><img loading="lazy" decoding="async" alt="" src="'+path(p.poster)+'"'+cardPoster(p,index,count)+'>'+extra+clip+'</div><div class="info"><h3>'+titleOf(p)+'</h3><small>'+p.kind+'</small></div><span class="cardCue" aria-hidden="true"><span>'+action+'</span>'+icon(live?'arrow':'play')+'</span>';
  link.onclick=e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();visit(p.id,'',link)};
  let intent=0,frame=0,dx=0,dy=0;
  link.onpointerenter=e=>{
@@ -547,7 +562,8 @@ function showGroup(moving=false,announce=true){
  modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)));
  for(const [key,{slot,rest}] of cards)if(!kept.has(key)&&slot.parentElement===grid){rest();tiles?.unobserve(slot);slot.remove()}
  list.forEach((p,i)=>{
-   const {slot}=cardFor(p);
+   const {slot,link}=cardFor(p,i,list.length);
+   const poster=link.querySelector('.poster > img[srcset]');if(poster)poster.sizes=posterSizes(i,list.length);
    if(grid.children[i]!==slot){grid.insertBefore(slot,grid.children[i]||null);if(!moving)showTile(slot,i)}
  });
  if(announce)groupStatus.textContent=filter+'，'+list.length+' 件作品，'+(view==='rows'?'列表':'画廊')+'视图';
@@ -670,6 +686,23 @@ function showProject(p,choice,index=0){
  if(first)animate($('.shell'),[{opacity:.45},{opacity:1}],245);
  else animate($('.bodycopy'),[{opacity:.48},{opacity:1}],240);
 }
+// The valley itself reports an unavailable WebGL2 renderer. Do not probe another
+// context, guess from device names, or treat a recoverable context loss as failure.
+function offerValleyFilm(child,frame,player,p,stamp){
+ const loading=child.getElementById('loading'),status=child.getElementById('loadtext');
+ if(p.id!=='valley'||!p.video||!loading||loading.hidden||status?.textContent.trim()!=='请用开启了硬件加速的 Chrome 或 Edge 打开。')return false;
+ frame.onload=null;frame.remove();player.classList.add('sceneUnavailable');
+ player.querySelector('.loading')?.remove();player.querySelector('.externalFallback')?.remove();
+ const slate=document.createElement('div'),note=document.createElement('p'),watch=document.createElement('a');
+ slate.className='sceneRecovery';note.setAttribute('role','status');note.textContent='当前浏览器未能启动 3D 漫游。';
+ watch.className='recoverFilm';watch.href=address(p,'film');watch.innerHTML=icon('play')+'看实机片段';
+ watch.onclick=e=>{
+   if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+   e.preventDefault();if(!detail.open||activeWork!==p||session!==stamp)return;
+   history.replaceState(history.state,'',address(p,'film'));mount(p,'film');$('[data-tab="film"]')?.focus({preventScroll:true});
+ };
+ slate.append(note,watch);player.append(slate);$('.tip').textContent='';return true;
+}
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
  activeMode=mode;activeFrame=0;$('#viewer').dataset.mode=mode;
@@ -687,6 +720,7 @@ function mount(p,mode,index=0){
     try{
      const child=f.contentDocument,cw=f.contentWindow;
      if(!child||/404|site not found/i.test(child.title))throw Error('404');
+     if(p.id==='valley'&&offerValleyFilm(child,f,player,p,stamp))return;
      if(p.id==='nova')child.addEventListener('visibilitychange',()=>{
        if(child.hidden&&cw.game?.state==='PLAYING')cw.game.pauseGame?.();
      });
