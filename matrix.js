@@ -14,7 +14,7 @@
   const spots=[],pools=Array.from({length:64},()=>[]),order=[0,-1,1];
   let raster,packed,rgb=new Uint32Array(64),opacity=new Float32Array(64);
   let width=0,height=0,gap=12,cols=0,rows=0,pixel=1,originX=0,originY=0;
-  let counter=0,running=false,moving=0,request=0,last=0,epoch=0,target=0,tint=schemes[0].slice(),signal;
+  let counter=0,running=false,moving=0,request=0,last=0,epoch=0,target=0,tint=schemes[0].slice(),signal,renderCost=0;
   let isDark,occupied,hashStride,center,detached=false;
   function palette(){
     isDark=finish||document.documentElement.dataset.light==='off';
@@ -88,7 +88,7 @@
     const elapsed=!reduced.matches?(now-epoch)/1000:0;
     const tight=elapsed>=0&&elapsed<1.1&&epoch>0&&!reduced.matches;
     if(live||tight)moving=40;
-    else if(moving>0)moving--;
+    else if(moving>0)moving=Math.max(0,moving-dt);
     const time=reduced.matches?0:now*.00077;
     while(trail.length&&now-trail[0].stamp>360)trail.shift();
     const newTint=schemes[target];
@@ -190,7 +190,12 @@
   function tick(now){
     request=0;
     if(!running||document.hidden||detached||reduced.matches)return;
-    if(now-last>(moving>0?12:finish?62:48))paint(now);
+    // Keep the background quieter when drawing is expensive, reserving time for the foreground sculpture and input.
+    const interval=moving>0?(renderCost>18?48:renderCost>8?31:12):finish?62:48;
+    if(now-last>interval){
+      const start=performance.now();paint(now);const cost=performance.now()-start;
+      renderCost=renderCost?renderCost*.88+cost*.12:cost;
+    }
     request=requestAnimationFrame(tick);
   }
   function cycle(){
