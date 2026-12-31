@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Nova Strike - 2D Neon Space Shooter</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Nova Strike: 一个基于 HTML5 Canvas 和 Web Audio API 的赛博霓虹风格2D射击小游戏。包含单人无尽战役和本地1v1双人对抗模式，极致流畅。">
+<meta name="keywords" content="2D射击游戏, 双人对战游戏, HTML5游戏, 霓虹赛博, 网页游戏, 极简小游戏, Canvas游戏">
+<meta name="author" content="Antigravity Team">
+<link rel="stylesheet" href="nova.css">
+</head>
+<body>
+<div id="crt-screen-effect"></div>
+<div id="app-wrapper">
+<div class="star-field star-layer-1"></div>
+<div class="star-field star-layer-2"></div>
+<div id="game-container">
+<div id="hud-endless" class="hud-container hud-endless hidden" aria-label="无尽模式状态">
+<div id="hud-endless-score" class="hud-endless-left hud-cluster hud-cluster--top-left">
+<div class="hud-item score-container">
+<span class="hud-label">得分</span>
+<span id="score-val" class="hud-value neon-text-pink">00000</span>
+</div>
+<div class="hud-item highscore-container">
+<span class="hud-label">最高纪录</span>
+<span id="hud-highscore-val" class="hud-value neon-text-yellow">00000</span>
+</div>
+</div>
+<div class="hud-endless-center hud-cluster hud-cluster--top-center">
+<div class="player-header">
+<span class="hud-label neon-text-cyan">战机级别 <span id="endless-level" class="level-badge-tag neon-text-yellow">LV.1</span></span>
+                        <span id="endless-health-text" class="hud-health-text">200 / 200</span>
+<div id="endless-debuffs" class="debuff-bar"></div>
+</div>
+<div class="health-bar-outer">
+<div id="endless-health" class="health-bar-inner p1-bar"></div>
+</div>
+<div class="xp-bar-outer">
+<div id="endless-xp" class="xp-bar-inner"></div>
+</div>
+</div>
+<div class="hud-endless-right hud-cluster hud-cluster--top-right">
+<div class="hud-details-row">
+<span class="weapon-row">WPN: <span id="endless-weapon-val" class="weapon-desc neon-text-cyan">标准激光</span></span>
+                        <span id="endless-autofire-status" class="hud-autofire">自动射击</span>
+<div class="hud-skills-row" id="endless-skills-container">
+<div id="endless-skill1" class="skill-slot ready">
+<span id="endless-s1-key" class="key-badge">Shift</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></span>
+<span id="endless-skill1-cooldown" class="label">就绪</span>
+</div>
+<div id="endless-skill2" class="skill-slot ready">
+<span id="endless-s2-key" class="key-badge">E</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-6 16v-2c0-2.2 3.6-4 8-4s8 1.8 8 4v2H6z"/></svg></span>
+<span id="endless-skill2-cooldown" class="label">就绪</span>
+</div>
+<div id="endless-ult" class="skill-slot ult-slot charging">
+<span id="endless-ult-key" class="key-badge">Q</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M12 2A10 10 0 1 0 22 12A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6a6 6 0 0 1-6 6z"/></svg></span>
+<span id="endless-ult-charge" class="label">0%</span>
+</div>
+<div id="endless-temp-skill" class="skill-slot temp-skill-slot inactive">
+<span id="endless-temp-key" class="key-badge">F</span>
+<span class="icon"></span>
+<span id="endless-temp-label" class="label">空</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="hud-versus" class="hud-container hidden">
+<div id="hud-versus-p1" class="hud-player-side hud-cluster hud-player p1-side hud-player--p1">
+<div class="player-header">
+<span class="hud-label neon-text-cyan">P1 (下方) <span id="p1-level" class="level-badge-tag neon-text-yellow">LV.1</span></span>
+                        <span id="p1-health-text" class="hud-health-text">2000 / 2000</span>
+<div class="versus-rounds" id="p1-rounds">
+<span class="round-dot"></span>
+<span class="round-dot"></span>
+<span class="round-dot"></span>
+</div>
+<div id="p1-debuffs" class="debuff-bar"></div>
+</div>
+<div class="health-bar-outer">
+<div id="p1-health" class="health-bar-inner p1-bar"></div>
+</div>
+<div class="xp-bar-outer">
+<div id="p1-xp" class="xp-bar-inner"></div>
+</div>
+<div class="hud-details-row">
+<span class="weapon-row">WPN: <span id="p1-weapon-val" class="weapon-desc neon-text-cyan">标准激光</span></span>
+<div class="hud-skills-row" id="p1-skills-container">
+<div id="p1-skill1" class="skill-slot ready">
+<span id="p1-s1-key" class="key-badge">Shift</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></span>
+<span id="p1-skill1-cooldown" class="label">就绪</span>
+</div>
+<div id="p1-skill2" class="skill-slot ready">
+<span id="p1-s2-key" class="key-badge">E</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-6 16v-2c0-2.2 3.6-4 8-4s8 1.8 8 4v2H6z"/></svg></span>
+<span id="p1-skill2-cooldown" class="label">就绪</span>
+</div>
+<div id="p1-ult" class="skill-slot ult-slot charging">
+<span id="p1-ult-key" class="key-badge">Q</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M12 2A10 10 0 1 0 22 12A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6a6 6 0 0 1-6 6z"/></svg></span>
+<span id="p1-ult-charge" class="label">0%</span>
+</div>
+<div id="p1-temp-skill" class="skill-slot temp-skill-slot inactive">
+<span id="p1-temp-key" class="key-badge">F</span>
+<span class="icon"></span>
+<span id="p1-temp-label" class="label">空</span>
+</div>
+</div>
+</div>
+</div>
+<div id="hud-versus-round" class="hud-round">
+<span id="round-indicator-text" class="round-title neon-text-yellow">ROUND 1</span>
+<span id="round-timer-text" class="round-title neon-text-cyan" style="margin-left: 10px; border-left: 1px solid rgba(255,255,255,0.15); padding-left: 10px; font-family: 'Orbitron', sans-serif;">120s</span>
+</div>
+<div id="hud-versus-p2" class="hud-player-side hud-cluster hud-player p2-side hud-player--p2">
+<div class="player-header">
+<div class="versus-rounds" id="p2-rounds">
+<span class="round-dot"></span>
+<span class="round-dot"></span>
+<span class="round-dot"></span>
+</div>
+<span class="hud-label neon-text-pink"><span id="p2-level" class="level-badge-tag neon-text-yellow">LV.1</span> P2 (上方)</span>
+                        <span id="p2-health-text" class="hud-health-text">2000 / 2000</span>
+<div id="p2-debuffs" class="debuff-bar flex-end"></div>
+</div>
+<div class="health-bar-outer">
+<div id="p2-health" class="health-bar-inner p2-bar"></div>
+</div>
+<div class="xp-bar-outer">
+<div id="p2-xp" class="xp-bar-inner"></div>
+</div>
+<div class="hud-details-row reverse">
+<div class="hud-skills-row reverse" id="p2-skills-container">
+<div id="p2-temp-skill" class="skill-slot temp-skill-slot inactive">
+<span id="p2-temp-key" class="key-badge">K</span>
+<span class="icon"></span>
+<span id="p2-temp-label" class="label">空</span>
+</div>
+<div id="p2-ult" class="skill-slot ult-slot charging">
+<span id="p2-ult-key" class="key-badge">'</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11H7v-2h4V7h2z"/></svg></span>
+<span id="p2-ult-charge" class="label">0%</span>
+</div>
+<div id="p2-skill2" class="skill-slot ready">
+<span id="p2-s2-key" class="key-badge">;</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M6 2h12v4l-4 4 4 4v4H6v-4l4-4-4-4V2zm2 2v1.5l4 4 4-4V4H8zm8 14v-1.5l-4-4-4 4V18h8z"/></svg></span>
+<span id="p2-skill2-cooldown" class="label">就绪</span>
+</div>
+<div id="p2-skill1" class="skill-slot ready">
+<span id="p2-s1-key" class="key-badge">L</span>
+<span class="icon"><svg viewBox="0 0 24 24" class="skill-svg"><path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12s4.5 10 12 10 10-4.5 10-12S17.5 2 12 2zm0 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5z"/></svg></span>
+<span id="p2-skill1-cooldown" class="label">就绪</span>
+</div>
+</div>
+<span class="weapon-row">WPN: <span id="p2-weapon-val" class="weapon-desc neon-text-pink">标准激光</span></span>
+</div>
+</div>
+</div>
+<canvas id="game-canvas" width="800" height="600"></canvas>
+            <div id="rotate-device-hint" class="rotate-device-hint is-hidden" role="status" aria-live="polite">
+                <span aria-hidden="true">↻</span> 横屏可获得更完整的战场视野
+            </div>
+<div id="screen-overlay" class="glass-panel">
+<main id="start-screen" class="screen-content tactical-menu active" aria-labelledby="menu-title">
+<header class="tactical-menu__topbar">
+                        <div class="tactical-brand" aria-label="Nova Strike">
+                            NOVA <span class="slash">//</span> STRIKE
+                        </div>
+                        <div class="topbar-right-group">
+                            <div class="topbar-center-status">
+                                <span class="status-dot"></span>
+                                <span>COMMAND HUB // V2.5.0</span>
+                            </div>
+                            <div class="tactical-menu__tools">
+                                <button id="btn-fullscreen" class="ui-icon-button" type="button" aria-label="进入全屏" aria-pressed="false" title="全屏模式 (F11)">⛶</button>
+                                <button id="btn-sound-toggle" class="ui-icon-button" type="button" aria-label="切换音效" title="音效开关">♪</button>
+                                <button id="btn-settings" class="ui-icon-button" type="button" aria-label="系统设置" title="系统设置 (Esc)">⚙</button>
+                            </div>
+                        </div>
+                    </header>
+<div class="tactical-left-col">
+                        <section class="tactical-menu__hero">
+                            <p class="ui-kicker">MODE SELECTION</p>
+                            <h1 id="menu-title" class="game-title">选择<span>游戏模式</span></h1>
+                            <p id="menu-summary" class="game-subtitle tactical-menu__summary">选择模式开始对局，武器默认自动射击。</p>
+                        </section>
+<section id="mode-selector" class="mode-selector" role="radiogroup" aria-label="游戏模式">
+<button id="card-endless" class="mode-card endless-card ui-card is-active" data-mode="endless" role="radio" aria-checked="true" type="button">
+                                <div class="card-corner-tag"></div>
+                                <span class="mode-card__number">01</span>
+                                <div class="mode-card__divider"></div>
+                                <div class="mode-card__content">
+                                    <span class="mode-card__eyebrow">SOLO OPERATION</span>
+                                    <h2>无尽生存</h2>
+                                    <p>单人突破极限，挑战无限敌军波次与巨型 BOSS。</p>
+                                </div>
+                                <div class="mode-card__badge-wrapper">
+                                    <div class="mode-hex-badge">
+                                        <svg viewBox="0 0 60 60" class="hex-svg">
+                                            <polygon points="30,4 54,17 54,43 30,56 6,43 6,17" class="hex-poly" />
+                                            <path d="M30 15 L41 41 L34 37 L30 45 L26 37 L19 41 Z" class="hex-icon" />
+                                        </svg>
+                                    </div>
+                                    <div class="mode-card__tech-dots">
+                                        <span class="line"></span><span class="dot"></span><span class="dot"></span>
+                                    </div>
+                                </div>
+                            </button>
+<button id="card-versus" class="mode-card versus-card ui-card" data-mode="versus" role="radio" aria-checked="false" type="button">
+                                <div class="card-corner-tag"></div>
+                                <span class="mode-card__number">02</span>
+                                <div class="mode-card__divider"></div>
+                                <div class="mode-card__content">
+                                    <span class="mode-card__eyebrow">LOCAL VERSUS</span>
+                                    <h2>1V1 对决</h2>
+                                    <p>同屏双人竞技，抢夺战场资源，先胜 3 局者获胜。</p>
+                                </div>
+                                <div class="mode-card__badge-wrapper">
+                                    <div class="mode-hex-badge">
+                                        <svg viewBox="0 0 60 60" class="hex-svg">
+                                            <polygon points="30,4 54,17 54,43 30,56 6,43 6,17" class="hex-poly" />
+                                            <path d="M19 19 L41 41 M41 19 L19 41 M17 23 L23 17 M37 43 L43 37" class="hex-icon-swords" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                                        </svg>
+                                    </div>
+                                    <div class="mode-card__tech-dots">
+                                        <span class="line"></span><span class="dot"></span><span class="dot"></span>
+                                    </div>
+                                </div>
+                            </button>
+                        </section>
+<div class="menu-actions tactical-menu__primary-action">
+                            <button id="btn-start" class="ui-button ui-button--primary" type="button">开始游戏</button>
+                        </div>
+                    </div>
+<aside class="tactical-right-dashboard">
+<div class="dashboard-panel high-score-banner">
+                            <div class="score-header-group">
+                                <svg viewBox="0 0 24 24" class="trophy-icon-svg"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v3c0 2.44 1.72 4.44 4.01 4.9C7.84 15.61 9.72 17 12 17s4.16-1.39 4.99-3.1c2.29-.46 4.01-2.46 4.01-4.9V7c0-1.1-.9-2-2-2zM5 10V7h2v3H5zm14 0h-2V7h2v3zm-7 9h-2v2h2v-2z" fill="currentColor"/></svg>
+                                <div class="score-title-stack">
+                                    <span class="score-title-text">历史最高得分</span>
+                                    <span class="score-subtag-text">PERSONAL BEST</span>
+                                </div>
+                            </div>
+                            <div class="score-display-box">
+                                <span id="highscore-val" class="score-number">0</span>
+                                <span class="score-label-sub">PTS</span>
+                            </div>
+                        </div>
+<div id="guide-endless-panel" class="dashboard-panel controls-guide-wrapper show">
+                            <div class="panel-header">
+                                <span class="panel-title">操作与按键说明</span>
+                                <span class="panel-mode-tag">单人模式</span>
+                            </div>
+                            <div class="controls-guide">
+                                <div class="guide-card">
+                                    <h3>键盘基础操控</h3>
+                                    <p>移动战机 <span class="guide-val-wrapper"><kbd class="sci-key">W</kbd><kbd class="sci-key">A</kbd><kbd class="sci-key">S</kbd><kbd class="sci-key">D</kbd> <span class="key-hint">或</span> <kbd class="sci-key">↑</kbd><kbd class="sci-key">←</kbd><kbd class="sci-key">↓</kbd><kbd class="sci-key">→</kbd></span></p>
+                                    <p>射击 <span class="guide-val-wrapper pill-badge">自动射击</span></p>
+                                    <p>一技能 <span class="guide-val-wrapper"><kbd class="sci-key">Shift</kbd> <span class="key-hint">(战术冲刺)</span></span></p>
+                                    <p>二技能 <span class="guide-val-wrapper"><kbd class="sci-key">E</kbd> <span class="key-hint">(防御特技)</span></span></p>
+                                    <p>终极技能 <span class="guide-val-wrapper"><kbd class="sci-key">Q</kbd> <span class="key-hint">(必杀大招)</span></span></p>
+                                </div>
+                                <div class="guide-card">
+                                    <h3>鼠标与触屏操控</h3>
+                                    <p>移动战机 <span class="guide-val-wrapper pill-badge">按住并拖动战机</span></p>
+                                </div>
+                            </div>
+                        </div>
+<div id="guide-versus-panel" class="dashboard-panel controls-guide-wrapper hidden-element">
+                            <div class="panel-header">
+                                <span class="panel-title">双人同屏竞技操控</span>
+                                <span class="panel-mode-tag versus">1V1 对决</span>
+                            </div>
+                            <div class="controls-guide">
+                                <div class="guide-card">
+                                    <h3><span class="bullet-indicator p1-bullet">■</span> 玩家 1 (蓝方战机)</h3>
+                                    <p>移动战机 <span class="guide-val-wrapper"><kbd class="sci-key">W</kbd><kbd class="sci-key">A</kbd><kbd class="sci-key">S</kbd><kbd class="sci-key">D</kbd></span></p>
+                                    <p>射击 <span class="guide-val-wrapper pill-badge">自动射击</span></p>
+                                    <p>一技能 <span class="guide-val-wrapper"><kbd class="sci-key" id="p1-s1-key-display">Shift</kbd></span></p>
+                                    <p>二技能 <span class="guide-val-wrapper"><kbd class="sci-key" id="p1-s2-key-display">E</kbd></span></p>
+                                    <p>终极技能 <span class="guide-val-wrapper"><kbd class="sci-key" id="p1-ult-key-display">Q</kbd></span></p>
+                                </div>
+                                <div class="guide-card">
+                                    <h3><span class="bullet-indicator p2-bullet">■</span> 玩家 2 (红方战机)</h3>
+                                    <p>移动战机 <span class="guide-val-wrapper"><kbd class="sci-key">↑</kbd><kbd class="sci-key">←</kbd><kbd class="sci-key">↓</kbd><kbd class="sci-key">→</kbd></span></p>
+                                    <p>射击 <span class="guide-val-wrapper pill-badge">自动射击</span></p>
+                                    <p>一技能 <span class="guide-val-wrapper"><kbd class="sci-key" id="p2-s1-key-display">L</kbd></span></p>
+                                    <p>二技能 <span class="guide-val-wrapper"><kbd class="sci-key" id="p2-s2-key-display">;</kbd></span></p>
+                                    <p>终极技能 <span class="guide-val-wrapper"><kbd class="sci-key" id="p2-ult-key-display">'</kbd></span></p>
+                                </div>
+                            </div>
+                        </div>
+<div class="dashboard-panel gameplay-tips-panel">
+                            <div class="panel-header">
+                                <span class="panel-title">对局指引</span>
+                            </div>
+                            <div class="tips-content">
+                                <div class="tip-line">
+                                    <span class="tip-dot"></span>
+                                    <p>战机主武器支持自动射击，专注闪避敌方弹幕与战术走位即可。</p>
+                                </div>
+                                <div class="tip-line">
+                                    <span class="tip-dot"></span>
+                                    <p>击败敌机可积攒终极技能能量，满能量时按 Q 键即可释放阵营必杀大招。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+<aside class="tactical-menu__ship" aria-hidden="true"><canvas id="menu-ship-preview"></canvas></aside>
+                    <footer class="tactical-menu__status"><span id="menu-performance-status">60 FPS · NATIVE</span></footer>
+                </main>
+<section id="char-select-screen" class="screen-content tactical-select hidden" aria-labelledby="select-title">
+                    <header class="tactical-select__header">
+                        <div>
+                            <p id="select-active-player" class="ui-kicker">P1 正在部署</p>
+                            <h2 id="select-title">战机选择</h2>
+                        </div>
+                        <div class="tactical-select__operation">
+                            <strong id="tactical-mode-name">1v1 双人对决</strong>
+                            <span id="tactical-map-name">星域战场 · 3 局胜出</span>
+                        </div>
+                    </header>
+<div class="tactical-select__layout dual-player-layout">
+<div class="player-select-column p1-column">
+                            <article id="select-character-details" class="select-details player-select-box p1-box">
+                                <div class="player-box-header">
+                                    <span class="player-tag p1-tag">P1 蓝方战机</span>
+                                    <span id="p1-select-role" class="ui-kicker">决斗者 // DUELIST</span>
+                                </div>
+                                <div class="player-title-row">
+                                    <h3 id="p1-select-name">等离子专家</h3>
+                                    <p id="p1-select-brief" class="select-brief">主打高频位移与范围控制。</p>
+                                </div>
+                                <div class="player-box-content-split">
+                                    <div class="player-box-left">
+                                        <div id="select-ship-preview" class="compact-ship-box square-preview">
+                                            <canvas id="p1-preview-canvas" width="130" height="130"></canvas>
+                                        </div>
+                                        <dl id="p1-select-stats" class="select-stats compact-stats"></dl>
+                                    </div>
+                                    <div class="player-box-right">
+                                        <div id="select-skill-list" class="compact-skill-list-wrapper">
+                                            <div id="p1-select-skills" class="compact-skill-list"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+<div class="player-roster-container p1-roster-container">
+                                <div class="roster-header">
+                                    <span class="roster-title p1-color">P1 战机选择 // P1 FLEET</span>
+                                </div>
+                                <div id="p1-roster-grid" class="agent-roster p1-roster-grid" role="listbox" aria-label="P1可用战机"></div>
+                            </div>
+                        </div>
+<div class="select-center-vs">
+                            <div class="vs-badge">VS</div>
+                            <span class="vs-subtext">DUAL DEPLOY</span>
+                        </div>
+<div class="player-select-column p2-column">
+                            <article id="p2-character-card" class="select-details player-select-box p2-box">
+                                <div class="player-box-header">
+                                    <span class="player-tag p2-tag">P2 红方战机</span>
+                                    <span id="p2-select-role" class="ui-kicker">控场者 // CONTROLLER</span>
+                                </div>
+                                <div class="player-title-row">
+                                    <h3 id="p2-select-name">时空领主</h3>
+                                    <p id="p2-select-brief" class="select-brief">掌控时间与空间力场。</p>
+                                </div>
+                                <div class="player-box-content-split">
+                                    <div class="player-box-left">
+                                        <div class="compact-ship-box square-preview">
+                                            <canvas id="p2-preview-canvas" width="130" height="130"></canvas>
+                                        </div>
+                                        <dl id="p2-select-stats" class="select-stats compact-stats"></dl>
+                                    </div>
+                                    <div class="player-box-right">
+                                        <div id="p2-select-skills" class="compact-skill-list"></div>
+                                    </div>
+                                </div>
+                            </article>
+<div id="p2-roster-wrapper" class="player-roster-container p2-roster-container">
+                                <div class="roster-header">
+                                    <span class="roster-title p2-color">P2 战机选择 // P2 FLEET</span>
+                                </div>
+                                <div id="p2-roster-grid" class="agent-roster p2-roster-grid" role="listbox" aria-label="P2可用战机"></div>
+                            </div>
+                        </div>
+                    </div>
+<div id="agent-selection-grid" class="agent-roster hidden-element" style="display:none !important;" role="listbox" aria-label="可用战机"></div>
+<div class="tactical-select__lockbar">
+                        <span id="p1-lock-indicator" class="lock-indicator p1-indicator">P1: 选择中</span>
+                        <button id="lock-in-main-btn" class="ui-button ui-button--primary" type="button">锁定战机</button>
+                        <span id="p2-lock-indicator" class="lock-indicator p2-indicator">P2: 选择中</span>
+                    </div>
+                </section>
+<div id="pause-screen" class="screen-content ui-modal tactical-overlay pause-screen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+                    <div class="pause-header">
+                        <div class="pause-eyebrow">
+                            <span class="pause-line left"></span>
+                            <span class="pause-eyebrow-text">P A U S E D</span>
+                            <span class="pause-line right"></span>
+                        </div>
+                        <h2 id="pause-title">游 戏 暂 停</h2>
+                        <p class="pause-tip">按 <span class="key-badge">Esc</span> 或点击按钮返回游戏</p>
+                    </div>
+<div class="menu-actions vertical pause-actions-list">
+                        <button id="btn-resume" class="ui-button pause-btn pause-btn--primary">继续对局</button>
+                        <button id="btn-restart-pause" class="ui-button pause-btn">重新开始</button>
+                        <button id="btn-sound-toggle-pause" class="ui-button pause-btn sound-on">音效: 已开启</button>
+                        <button id="btn-settings-pause" class="ui-button pause-btn">系统设置</button>
+                        <button id="btn-menu-pause" class="ui-button pause-btn">返回主菜单</button>
+                    </div>
+<div class="pause-footer-tip">
+                        <span class="tip-icon">!</span>
+                        <span class="tip-text">小提示：升级武器可以大幅提升战斗力</span>
+                    </div>
+                </div>
+<div id="gameover-screen" class="screen-content ui-modal tactical-overlay gameover-aar-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+<div class="aar-telemetry-corner top-left">
+                        <span class="telemetry-tag">ARENA SYSTEM ////</span>
+                        <span class="telemetry-sub">V7.2.1.8</span>
+                    </div>
+                    <div class="aar-telemetry-corner top-right">
+                        <span class="telemetry-tag" id="aar-match-id">MATCH ID: 1V1-250518-8892</span>
+                        <span class="telemetry-sub" id="aar-match-time">TIME: 08:47</span>
+                    </div>
+                    <div class="aar-side-label left-side">BLUE TEAM ▪▪▪</div>
+                    <div class="aar-side-label right-side">▪▪▪ RED TEAM</div>
+                    <div class="aar-telemetry-corner bottom-left">
+                        <span class="telemetry-sub">SYSTEM STATUS</span>
+                        <span class="telemetry-tag">ALL SYSTEMS NOMINAL &gt;&gt;&gt;</span>
+                    </div>
+                    <div class="aar-telemetry-corner bottom-right">
+                        <span class="telemetry-sub">&lt;&lt;&lt; _SECURE CHANNEL</span>
+                        <span class="telemetry-tag">ENCRYPTED</span>
+                    </div>
+<header class="aar-header-center">
+                        <div class="aar-kicker-line">
+                            <span class="line-decor"></span>
+                            <span class="ui-kicker">AFTER ACTION REPORT</span>
+                            <span class="line-decor"></span>
+                        </div>
+                        <h2 id="result-title">作战结算</h2>
+                        <p class="aar-mode-sub">1V1 VERSUS REPORT</p>
+<div id="gameover-versus-header" class="versus-victory-banner">
+                            <h2 id="versus-winner-title" class="neon-glow-text neon-text-pink">PLAYER 2 获得总胜利</h2>
+                            <p class="gameover-tip">对决结束！恭喜获胜玩家！</p>
+                        </div>
+                        <div id="gameover-endless-header" class="hidden-element endless-victory-banner">
+                            <h2 class="neon-text-red neon-glow-text">战机坠毁</h2>
+                            <p class="gameover-tip">你的战甲未能承受住虚空潮汐的冲击...</p>
+                        </div>
+                    </header>
+<div class="aar-center-stage">
+<div id="versus-settlement-stage" class="versus-match-summary">
+<div id="p1-settlement-card" class="match-player-card p1-match-card">
+                                <div class="player-card-badge">
+                                    <span class="player-tag p1-tag">P1 蓝方战机</span>
+                                </div>
+                                <h3 id="versus-p1-char-name">等离子专家</h3>
+                                <div class="match-score-badge p1-score-badge">
+                                    <span id="p1-match-wins" class="neon-text-cyan">0</span>
+                                    <small>胜局</small>
+                                </div>
+                            </div>
+<div class="match-vs-divider">
+                                <div class="tactical-vs-emblem">
+                                    <span class="vs-glow-label">VS</span>
+                                </div>
+                            </div>
+<div id="p2-settlement-card" class="match-player-card p2-match-card is-winner">
+                                <div class="player-card-badge">
+                                    <span class="player-tag p2-tag">P2 红方战机</span>
+                                </div>
+                                <h3 id="versus-p2-char-name">时空领主</h3>
+                                <div class="match-score-badge p2-score-badge">
+                                    <span id="p2-match-wins" class="neon-text-pink">3</span>
+                                    <small>胜局</small>
+                                </div>
+                                <div class="winner-ribbon-tag">WINNER</div>
+                            </div>
+                        </div>
+<div id="endless-settlement-stage" class="endless-telemetry-grid hidden-element">
+                            <div id="score-card-1" class="telemetry-card">
+                                <span id="score-card-label-1" class="card-label">本次得分</span>
+                                <span id="final-score" class="card-value neon-text-pink">0</span>
+                            </div>
+                            <div id="score-card-2" class="telemetry-card">
+                                <span id="score-card-label-2" class="card-label">最高纪录</span>
+                                <span id="final-highscore" class="card-value neon-text-yellow">0</span>
+                            </div>
+                            <div id="new-record-tag" class="hidden-element record-tag-wrapper">
+                                <span class="neon-badge-pulse">创下全新记录</span>
+                            </div>
+                        </div>
+                    </div>
+<footer class="aar-vertical-actions">
+                        <button id="btn-restart" class="ui-button aar-action-btn primary-red-btn" type="button">重新开始</button>
+                        <button id="btn-char-select-gameover" class="ui-button aar-action-btn secondary-scifi-btn" type="button">更换战机</button>
+                        <button id="btn-menu" class="ui-button aar-action-btn secondary-scifi-btn" type="button">返回主菜单</button>
+                    </footer>
+                </div>
+<div id="settings-screen" class="screen-content ui-modal tactical-overlay settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title-h2">
+<h2 id="settings-title-h2" class="neon-glow-text neon-text-cyan">系统设置</h2>
+<p id="settings-subtitle-p" class="game-subtitle">配置您的战能配置与操作偏好</p>
+<div class="settings-container scrollable-settings">
+<div class="settings-group-card graphics-card">
+<div class="group-header">
+<h3 id="settings-group-graphics">画面设置</h3>
+<button id="btn-reset-graphics" class="btn-reset">恢复默认</button>
+</div>
+<div class="settings-row">
+<label id="label-aspect-ratio" for="setting-aspect-ratio">画面比例:</label>
+<select id="setting-aspect-ratio" class="select-field">
+<option value="Auto">自动适应</option>
+<option value="16-9">宽屏 16:9</option>
+<option value="4-3">复古 4:3</option>
+<option value="1-1">等宽 1:1</option>
+</select>
+</div>
+<div class="settings-row">
+<label id="label-resolution" for="setting-resolution">画面分辨率:</label>
+<select id="setting-resolution" class="select-field">
+<option value="native">原始分辨率 (自动)</option>
+<option value="2k">高画质 2K (1440p)</option>
+<option value="1080p">高清 1080p</option>
+<option value="720p">标清 720p</option>
+<option value="360p">极速 360p</option>
+</select>
+</div>
+<div class="settings-row">
+<label id="label-fps-limit" for="setting-fps-limit">帧率上限:</label>
+<select id="setting-fps-limit" class="select-field">
+<option value="Unlimited">无限制</option>
+<option value="60" selected>60 FPS</option>
+<option value="30">30 FPS</option>
+</select>
+</div>
+</div>
+<div class="settings-group-card language-card">
+<div class="group-header">
+<h3 id="settings-group-language">界面与语言设置</h3>
+<button id="btn-reset-language" class="btn-reset">恢复默认</button>
+</div>
+<div class="settings-row">
+<label id="label-language" for="setting-language">语言选项:</label>
+<select id="setting-language" class="select-field">
+<option value="zh">简体中文</option>
+<option value="en">English</option>
+</select>
+</div>
+<div class="settings-row">
+                                <label for="setting-reduce-motion">减少动态效果:</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="setting-reduce-motion">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+<div class="settings-row">
+                                <label for="setting-high-contrast">高对比度界面:</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="setting-high-contrast">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+</div>
+<div class="settings-group-card audio-card">
+<div class="group-header">
+<h3 id="settings-group-audio">音频设置</h3>
+<button id="btn-reset-audio" class="btn-reset">恢复默认</button>
+</div>
+<div class="settings-row">
+<label id="label-audio-toggle">声学开关:</label>
+<label class="switch">
+<input type="checkbox" id="setting-audio-enabled" checked>
+<span class="slider round"></span>
+</label>
+</div>
+<div class="settings-row">
+<label id="label-volume-master" for="setting-volume-master">主音量:</label>
+<input type="range" id="setting-volume-master" class="range-slider" min="0" max="1" step="0.05" value="1">
+<span id="val-volume-master" class="slider-val">100%</span>
+</div>
+<div class="settings-row">
+<label id="label-volume-sfx" for="setting-volume-sfx">音效音量:</label>
+<input type="range" id="setting-volume-sfx" class="range-slider" min="0" max="1" step="0.05" value="1">
+<span id="val-volume-sfx" class="slider-val">100%</span>
+</div>
+<div class="settings-row">
+<label id="label-volume-bgm" for="setting-volume-bgm">音乐音量:</label>
+<input type="range" id="setting-volume-bgm" class="range-slider" min="0" max="1" step="0.05" value="1">
+<span id="val-volume-bgm" class="slider-val">100%</span>
+</div>
+</div>
+<div class="settings-group-card controls-card">
+<div class="group-header">
+<h3 id="settings-group-controls">操作与控制设置</h3>
+<button id="btn-reset-controls" class="btn-reset">恢复默认</button>
+</div>
+<div class="controls-columns">
+<div class="controls-column">
+<h4 id="settings-p1-title"><span class="bullet-indicator p1-bullet">■</span>玩家 1 (下方蓝机)</h4>
+<div class="settings-row keybind">
+<span id="settings-p1-s1">跃迁:</span>
+<button id="p1-skill1-bind" class="btn-bind key-capture-btn">L-Shift</button>
+</div>
+<div class="settings-row keybind">
+<span id="settings-p1-s2">分身:</span>
+<button id="p1-skill2-bind" class="btn-bind key-capture-btn">E</button>
+</div>
+<div class="settings-row keybind">
+<span id="settings-p1-ult">大招:</span>
+<button id="p1-ult-bind" class="btn-bind key-capture-btn">Q</button>
+</div>
+<div class="settings-row keybind">
+<span id="settings-p1-temp">临时技能:</span>
+<button id="p1-temp-bind" class="btn-bind key-capture-btn">F</button>
+</div>
+</div>
+<div class="controls-column">
+<h4 id="settings-p2-title"><span class="bullet-indicator p2-bullet">■</span>玩家 2 (上方粉机)</h4>
+<div class="settings-row keybind">
+<span id="settings-p2-s1">跃迁:</span>
+<button id="p2-skill1-bind" class="btn-bind key-capture-btn">L</button>
+</div>
+<div class="settings-row keybind">
+<span id="settings-p2-s2">分身:</span>
+<button id="p2-skill2-bind" class="btn-bind key-capture-btn">;</button>
+</div>
+<div class="settings-row keybind">
+<span id="settings-p2-ult">大招:</span>
+<button id="p2-ult-bind" class="btn-bind key-capture-btn">'</button>
+</div>
+<div class="settings-row keybind">
+<span id="settings-p2-temp">临时技能:</span>
+<button id="p2-temp-bind" class="btn-bind key-capture-btn">K</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="menu-actions">
+<button id="btn-settings-reset" class="ui-button" type="button">恢复全部默认</button>
+                        <button id="btn-settings-save" class="ui-button ui-button--primary">保存并返回</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="nova.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+- [NASA Earth Observatory · Yesterday and Tomorrow Islands](https://science.nasa.gov/earth/earth-observatory/yesterday-and-tomorrow-islands-91638/) 提供距离与岛屿位置资料，文为 Kathryn Hansen。卫星影像由 Joshua Stevens 制作，依据 USGS Landsat 与 Suomi NPP VIIRS 数据。该组照片用于位置核对。
+- [Time and Date · 小代奥米德岛](https://www.timeanddate.com/time/zone/%405867516) 与 [大代奥米德岛](https://www.timeanddate.com/time/zone/%404031569) 提供时区资料。
+- 地球贴图来自 [NASA Earth Observatory · Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/)，Reto Stöckli，2004 年 8 月合成，含地形与海底起伏。该图仅作地理定位。
+- 区域地形来自 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)，通过 AWS Open Data 读取。详见 [地形数据源](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。
+- 两岛高程来自 [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/)，N65 W170 与 N65 W169 两块。网格与明暗经处理。[数据许可与引用](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)。
+- Islands produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
