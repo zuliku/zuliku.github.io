@@ -641,7 +641,10 @@ function showProject(p,choice,index=0){
  });
  $('.next').onclick=()=>nextProject(1);
  mount(p,choice,index);
- animate(first?$('.shell'):$('article'),[{opacity:.35,transform:'translateY(28px) scale(.982)'},{opacity:1,transform:'none'}],490);
+ // Project-navigation targets stay put. On a tall article, scaling the whole shell
+ // used to displace the close button by more than its own height.
+ if(first)animate($('.shell'),[{opacity:.45},{opacity:1}],245);
+ else animate($('.bodycopy'),[{opacity:.48},{opacity:1}],240);
 }
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
@@ -681,7 +684,7 @@ function mount(p,mode,index=0){
  else if(a.custom==='hand'&&canDraw)letterpress(player);
  else if(a.custom==='hand')player.innerHTML='<img src="assets/moji.webp" alt="墨记手写体样张" style="max-width:100%;max-height:60vh;margin:auto">';
  else if(a.custom==='contact')contactSheet(player,p,index);
- animate(player,[{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],300);
+ animate(player,[{opacity:.42},{opacity:1}],225);
  unbind.push(()=>{player.className='player'});
 }
 function photographs(host,stills,initial=0){
