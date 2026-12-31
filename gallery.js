@@ -248,6 +248,18 @@ window.addEventListener('load',()=>{
 },{once:true});
 const cuts=[[0,'latent'],[5.625,'bering'],[8.25,'train'],[13.25,'valley'],[17.75,'hello'],[23.5,'nova'],[26.3541667,'hello']];
 let chapter=-1,pendingSeek=null,reelEnter=null;
+function revealChapter(button){
+ if(!button||chapters.scrollWidth<=chapters.clientWidth+1)return;
+ const a=chapters.getBoundingClientRect(),b=button.getBoundingClientRect();
+ const dx=b.left<a.left+3?b.left-a.left-3:b.right>a.right-3?b.right-a.right+3:0;
+ if(dx)chapters.scrollTo({left:Math.max(0,chapters.scrollLeft+dx),behavior:reduce.matches?'auto':'smooth'});
+}
+chapters.addEventListener('keydown',event=>{
+ if(event.ctrlKey||event.altKey||event.metaKey)return;
+ const buttons=[...chapters.children],i=buttons.indexOf(event.target.closest?.('button'));if(i<0)return;
+ const n=({ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(buttons.length-1,i+1),Home:0,End:buttons.length-1})[event.key];
+ if(n===undefined)return;event.preventDefault();if(n!==i){buttons[n].focus({preventScroll:true});revealChapter(buttons[n])}
+});
 function cue(forced){
  if(pendingSeek!==null&&!Number.isInteger(forced))return;
  const i=Number.isInteger(forced)?forced:cuts.reduce((n,[start],k)=>montage.currentTime>=start?k:n,0);
@@ -258,6 +270,7 @@ function cue(forced){
  atTime.querySelector('span').textContent=current.name;
  atTime.setAttribute('aria-label','打开 '+current.name);
  Array.from(chapters.children).forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
+ if(Number.isInteger(forced)||!chapters.contains(document.activeElement))revealChapter(chapters.children[i]);
  animate(atTime,[{opacity:.28,transform:'translateY(4px)'},{opacity:1,transform:'none'}],285);
 }
 function startReel(){
