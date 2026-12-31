@@ -87,3 +87,11 @@
 .sceneRecovery .recoverFilm{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 17px;border-radius:26px;background:#fff;color:#14171b;font-weight:650;font-size:14px;line-height:1.4}
 .sceneRecovery .recoverFilm .icon{width:16px;height:16px}
 .sceneRecovery .recoverFilm:focus-visible{outline:2px solid #fff;outline-offset:4px}
+
+/* Show original film samples without stretching them, decoding a second film, or changing the scrub hit area. */
+#viewer .filmStrip{background:#101316}
+#viewer .filmStrip picture{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;overflow:hidden}
+#viewer .filmStrip #filmCells{display:block;width:100%;height:auto;max-width:none;min-width:0;opacity:.92;border-radius:0;background:none}
+#viewer .filmStrip::before,#viewer .filmStrip::after{z-index:1}
+#viewer .filmStrip .filmPin{z-index:2}
+#viewer .filmStrip input{z-index:3}

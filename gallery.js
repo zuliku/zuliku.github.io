@@ -356,40 +356,49 @@ function contactSheet(host,p,initial=0){
  horizontalSwipe(img,d=>show(current+d));show(initial);
 }
 function projector(host,film){
- const reel=document.createElement('div');
+ // The original train film is constant 24 fps: 360 distinct frames in exactly 15 s.
+ const fps=24,reel=document.createElement('div');
  reel.className='reel';
- reel.innerHTML='<div class="filmStrip"><canvas id="filmCells" width="1312" height="74" aria-hidden="true"></canvas><div class="filmPin"></div><input id="seekFilm" aria-label="逐帧浏览" type="range" min="0" max="15000" value="0" step="10"></div><div class="rates"><output id="timeCode">00:00.0</output><div role="group" aria-label="播放速度"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button></div></div>';
+ reel.innerHTML='<div class="filmStrip"><picture aria-hidden="true"><source media="(max-width: 600px)" srcset="assets/train-strip-compact.webp" width="800" height="72"><img id="filmCells" src="assets/train-strip.webp" width="1600" height="72" decoding="async" alt=""></picture><div class="filmPin"></div><input id="seekFilm" aria-label="逐帧浏览" type="range" min="0" max="359" value="0" step="1"></div><div class="rates"><output for="seekFilm" id="timeCode" aria-label="时间码，分、秒、帧" aria-live="off">00:00:00</output><div role="group" aria-label="播放速度"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button></div></div>';
  host.append(reel);
- const seek=$('#seekFilm'),read=$('#timeCode'),g=$('#filmCells').getContext('2d');
- const strip=$('.filmPin'),speeds=all('[data-speed]');
- let stop=false,second=null,raf=0;
- function display(time){
-   if(stop)return;
-   read.textContent=fmt(Math.floor(time))+'.'+Math.floor(time*10%10);
-   seek.value=Math.round(time*1000);seek.setAttribute('aria-valuetext',time.toFixed(2)+' 秒');
-   strip.style.left=100*time/(film.duration||15)+'%';
+ const seek=reel.querySelector('#seekFilm'),read=reel.querySelector('#timeCode'),pin=reel.querySelector('.filmPin'),speeds=[...reel.querySelectorAll('[data-speed]')];
+ let count=360,shown=-1,pending=null,stopped=false,raf=0,vfc=0;
+ function paint(n,force=false){
+   if(stopped||!Number.isFinite(n))return;
+   n=Math.max(0,Math.min(count-1,n));if(n===shown&&!force)return;shown=n;
+   read.textContent=fmt(Math.floor(n/fps))+':'+String(n%fps).padStart(2,'0');
+   seek.value=String(n);seek.setAttribute('aria-valuetext','第 '+(n+1)+' 帧，共 '+count+' 帧');
+   pin.style.left=100*n/Math.max(1,count-1)+'%';
  }
- function tick(){display(film.currentTime);if(!film.paused&&!stop)raf=requestAnimationFrame(tick)}
- function frames(){
-   const seconds=film.duration||15;seek.max=Math.floor(seconds*1000);
-   if(second||!g||navigator.connection?.saveData)return;
-   second=document.createElement('video');second.playsInline=true;second.muted=true;second.preload='auto';let index=0;
-   const jump=()=>{if(stop)return;second.currentTime=(index+.5)*seconds/10};
-   second.onloadedmetadata=jump;
-   second.onseeked=()=>{
-     if(stop)return;
-     try{g.drawImage(second,131.2*index,0,130,74)}catch{return}
-     index++;if(index<10)jump();else{second.onseeked=second.onloadedmetadata=null;second.removeAttribute('src');second.load()}
-   };
-   second.src=film.currentSrc||film.src;
+ function sync(time){if(pending===null)paint(Math.floor(time*fps+1e-7))}
+ function select(n){
+   n=Math.min(count-1,Math.max(0,n));pending=n;
+   film.pause();paint(n);
+   if(film.readyState<1)return;
+   pending=null;
+   // The middle of the chosen frame is stable even when decoder timestamps round.
+   film.currentTime=n===0?0:(n+.5)/fps;
  }
- if(film.readyState>=1)frames();else film.addEventListener('loadedmetadata',frames,{once:true});
- film.onplay=()=>{cancelAnimationFrame(raf);tick()};film.ontimeupdate=()=>display(film.currentTime);
- seek.oninput=()=>{film.pause();film.currentTime=Number(seek.value)/1000;display(film.currentTime)};
- speeds.forEach(button=>button.onclick=()=>{
-   film.playbackRate=Number(button.dataset.speed);speeds.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));film.play().catch(()=>{});
- });
- unbind.push(()=>{stop=true;cancelAnimationFrame(raf);if(second){second.onloadedmetadata=second.onseeked=null;second.removeAttribute('src');second.load()}});
+ function metadata(){
+   if(stopped||!Number.isFinite(film.duration)||film.duration<=0)return;
+   count=Math.max(1,Math.round(film.duration*fps));seek.max=String(count-1);
+   if(pending!==null)select(pending);else paint(Math.floor(film.currentTime*fps+1e-7),true);
+ }
+ function cancelTicks(){if(raf)cancelAnimationFrame(raf);if(vfc)film.cancelVideoFrameCallback?.(vfc);raf=vfc=0}
+ function tick(){
+   if(stopped||film.paused)return;
+   if(typeof film.requestVideoFrameCallback==='function'){
+     vfc=film.requestVideoFrameCallback((_,meta)=>{vfc=0;sync(meta.mediaTime);tick()});
+   }else raf=requestAnimationFrame(()=>{raf=0;sync(film.currentTime);tick()});
+ }
+ paint(0);if(film.readyState>=1)metadata();else film.addEventListener('loadedmetadata',metadata,{once:true});
+ film.onplay=()=>{cancelTicks();sync(film.currentTime);tick()};
+ film.onpause=()=>{cancelTicks();sync(film.currentTime)};
+ film.ontimeupdate=()=>{if(film.paused||!film.requestVideoFrameCallback)sync(film.currentTime)};
+ seek.oninput=()=>select(Number(seek.value));
+ speeds.forEach(b=>b.onclick=()=>{film.playbackRate=Number(b.dataset.speed);speeds.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));film.play().catch(()=>{})});
+ if(!film.paused)tick();
+ unbind.push(()=>{stopped=true;cancelTicks();film.removeEventListener('loadedmetadata',metadata);film.onplay=film.onpause=film.ontimeupdate=null});
 }
 function letterpress(host){
  const examples=['见字如面。\n今天的风很温柔，海边有光。','平平安安，岁岁年年。\n新年快乐！','清晨，薄雾。\n几只白鸭游过石桥。','你好，世界。\n很高兴和你相遇。'];
