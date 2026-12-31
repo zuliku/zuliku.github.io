@@ -659,11 +659,34 @@ function rememberFrame(p,mode,index){
  // Updating the displayed print must not turn Back into a walk through the entire album.
  if(location.hash!==hash){try{history.replaceState(history.state,'',hash)}catch{}}
 }
+// Only genuine index-card entries need a viewport bookmark. Keep it on the
+// work's existing history entry so Back/Forward still mean ordinary navigation.
+let indexReturn=null;
+function indexBookmark(trigger){
+ const card=trigger?.closest?.('#collection .item'),r=card?.getBoundingClientRect();
+ if(!r?.height)return null;
+ return {key:card.dataset.key,hash:location.hash,top:r.top,width:innerWidth,x:window.scrollX};
+}
+function returnToIndex(bookmark,card){
+ if(!bookmark||!card||bookmark.key!==card.dataset.key||!Number.isFinite(bookmark.top))return;
+ const start=performance.now();
+ function place(){
+   if(detail.open||reel.open||!card.isConnected||document.activeElement!==card||location.hash!==bookmark.hash)return;
+   const r=card.getBoundingClientRect();if(!r.height)return;
+   const sameLayout=Math.abs(innerWidth-bookmark.width)<24&&bookmark.top<innerHeight-12&&bookmark.top+r.height>12;
+   const top=sameLayout?bookmark.top:Math.max(12,(innerHeight-r.height)/2);
+   window.scrollTo({left:bookmark.x||0,top:Math.max(0,window.scrollY+r.top-top),behavior:'instant'});
+ }
+ // History traversal may start its native smooth fragment scroll after hashchange.
+ // Cancel it now and once after layout; never poll, change global scroll policy, or
+ // pull the reader back after they have focused another control or opened a work.
+ place();requestAnimationFrame(()=>{if(performance.now()-start<250)place()});
+}
 function visit(id,choice='',trigger=document.activeElement){
  const p=projects.find(x=>x.id===id);if(!p)return;
  stopFlights();
  lastFocused=trigger;
- history.pushState({work:true},'',address(p,choice));route();
+ const bookmark=indexBookmark(trigger);history.pushState(bookmark?{work:true,indexReturn:bookmark}:{work:true},'',address(p,choice));route();
 }
 function cleanup(){
  session++;for(const stop of unbind.splice(0)){try{stop()}catch{}}
@@ -860,6 +883,10 @@ function route(){
  if(!isReel&&reel.open)stopReel();
  const p=projects.find(x=>x.id===key);
  if(p){
+  if(!detail.open){
+   indexReturn=history.state?.work?history.state.indexReturn||null:null;
+   if(indexReturn&&!lastFocused)lastFocused=cards.get(indexReturn.key)?.link||null;
+  }
   const mode=modesFor(p).includes(choice)?choice:modeFor(p),n=Number(page),count=frameCount(p,mode);
   const index=page!==undefined&&Number.isInteger(n)&&n>=1&&n<=count?n-1:0;
   if(page!==undefined){const canonical=address(p,mode,index);if(canonical!==location.hash)history.replaceState(history.state,'',canonical)}
@@ -867,8 +894,9 @@ function route(){
  }
  if(detail.open){
   const fallbackCard=cards.get(activeWork?.id)?.link,trigger=lastFocused?.isConnected?lastFocused:fallbackCard?.isConnected?fallbackCard:filterBar.querySelector('[aria-pressed=true]');
+  const bookmark=indexReturn;indexReturn=null;
   closeFull();cleanup();detail.close();$('article').replaceChildren();activeWork=null;activeMode='';activeFrame=0;lastFocused=null;
-  document.title='zuliku — 叶铭伟的 AI 作品集';trigger?.focus({preventScroll:true});wake();
+  document.title='zuliku — 叶铭伟的 AI 作品集';trigger?.focus({preventScroll:true});returnToIndex(bookmark,trigger);wake();
  }
  if(isReel)startReel();
 }
@@ -881,7 +909,7 @@ function dismiss(){
    detail.classList.remove('leaving');leaving=false;
    if(!detail.open||location.hash!==original)return;
    if(history.state?.work){history.back();return}
-   history.replaceState(null,'','#work');route();
+   indexReturn=null;history.replaceState(null,'','#work');route();
    // A shared frame has no previous index scroll position. Reveal its restored
    // card, not the top of an eleven-work index while keyboard focus is far below.
    const restored=document.activeElement,card=restored?.closest?.('#collection .item');
