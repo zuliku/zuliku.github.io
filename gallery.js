@@ -172,7 +172,7 @@ function pointStudy(){
    renderer=window[name](canvas,port);active=i;cost=0;
    hero.dataset.scene=name;meter?.recolor(i);studio?.show([1,4,2][i]);
    shortcut.hidden=i!==2;
-   canvas.setAttribute('aria-label',controls[i].textContent+'，移动指针拨开光点，轻触激起涟漪，左右滑动或按方向键切换画面');
+   canvas.setAttribute('aria-label',controls[i].textContent+'，移动指针或轻触互动，方向键切换画面');
    if(width)renderer.resize(width,height);
    sync();draw();
    if(oldFrame&&playing())scatter(oldFrame,capture());
@@ -221,7 +221,7 @@ if(canDraw){
  shoreline=window.drawShore?.($('#shore'));
 }
 studio=window.startStudio?.(meter,canDraw);
-if(canDraw&&window.whale){try{exhibit=pointStudy()}catch{fallback()}}else fallback();
+if(canDraw&&window.creation){try{exhibit=pointStudy()}catch{fallback()}}else fallback();
 const still=$('#still');
 still.onclick=()=>{
  paused=!paused;
