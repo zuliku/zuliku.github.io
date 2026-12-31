@@ -855,7 +855,13 @@ function dismiss(){
  const done=()=>{
    detail.classList.remove('leaving');leaving=false;
    if(!detail.open||location.hash!==original)return;
-   if(history.state?.work)history.back();else{history.replaceState(null,'','#work');route();$('#work').scrollIntoView({behavior:'instant'})}
+   if(history.state?.work){history.back();return}
+   history.replaceState(null,'','#work');route();
+   // A shared frame has no previous index scroll position. Reveal its restored
+   // card, not the top of an eleven-work index while keyboard focus is far below.
+   const restored=document.activeElement,card=restored?.closest?.('#collection .item');
+   const filterKey=restored?.closest?.('#filters button');
+   (card||filterKey||$('#work')).scrollIntoView({block:card?'center':filterKey?'nearest':'start',inline:'nearest',behavior:'instant'});
  };
  if(reduce.matches||!detail.animate){done();return}
  leaving=true;detail.classList.add('leaving');
