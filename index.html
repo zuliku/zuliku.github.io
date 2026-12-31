@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1626">
+<meta name="theme-color" content="#f7f7f5">
 <title>zuliku — 叶铭伟的 AI 作品集</title>
 <meta name="description" content="用相机记下一座城市，用 AI 把它做成游戏。叶铭伟的独立游戏、三维动画、互动网页与软件。">
-<link rel="icon" type="image/svg+xml" href="sun.svg">
+<link rel="preload" as="image" href="assets/signature.webp">
+<link rel="icon" type="image/svg+xml" href="camera.svg">
 <link rel="preload" as="image" href="assets/latent-harbor.png">
 <link rel="preload" as="font" href="fonts/manrope.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=cam1">
+<script src="harbor/harbor.js" defer></script>
 <script src="works.js" defer></script>
-<script src="gallery.js" defer></script>
+<script src="gallery.js?v=cam1" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<symbol id="sun" viewBox="0 0 32 32"><path d="M16 0v32M0 16h32M4.686 4.686l22.628 22.628M4.686 27.314L27.314 4.686" stroke="currentColor" stroke-width="5.1"/></symbol>
+
 <symbol id="grid" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect width="8" height="8" x="2" y="2" rx="1.4"/><rect width="8" height="8" x="14" y="2" rx="1.4"/><rect width="8" height="8" x="2" y="14" rx="1.4"/><rect width="8" height="8" x="14" y="14" rx="1.4"/></g></symbol>
 <symbol id="list" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20" stroke-width="2"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
@@ -25,42 +27,62 @@
 </svg>
 <a class="skip" href="#work">跳至作品索引</a>
 <main>
-<section id="home" class="stage" aria-label="精选作品" aria-roledescription="轮播" data-id="latent">
- <div id="scenery"><img class="scene" id="screen" src="assets/latent-harbor.png" fetchpriority="high" alt="潜影中的海港、石桥和灯塔"><canvas id="atmos" aria-hidden="true"></canvas></div>
- <div class="shade"></div>
+<section id="home" class="stage" aria-label="叶铭伟的个人作品集">
  <header>
-  <a class="brand" href="#home" aria-label="zuliku 作品集首页"><svg class="spark"><use href="#sun"/></svg>zuliku</a>
-  <nav aria-label="导航"><a href="#work">作品索引</a><a href="#about">关于我</a><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a></nav>
+  <a class="brand" href="#home" aria-label="zuliku 作品集首页"><span class="signature" aria-hidden="true"></span></a>
+  <nav aria-label="主导航"><a href="#work">作品集</a><a href="#about">关于我</a><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a></nav>
  </header>
- <div class="presentation">
-  <div id="legend" aria-live="polite" aria-atomic="true">
-   <div class="eyebrow" id="kind">摄影叙事游戏</div>
-   <h1 id="big">LATENT</h1>
-   <div id="caption">潜影 · 回湾纪事</div>
+ <div class="landing">
+  <div class="story">
+   <h1><span class="welcome">你好，我是</span><span class="name">叶铭伟<span class="point" aria-hidden="true"></span></span></h1>
+   <p>用相机记录日常，和 AI 一起<br>做游戏、拍动画、写软件。</p>
+   <div class="heroActions"><a class="pill dark" href="#work"><svg class="icon"><use href="#grid"/></svg>浏览作品</a><button id="photo" title="取景拍照 (C)"><svg class="icon"><use href="#cam"/></svg>取景拍照</button></div>
   </div>
-  <div class="heroActions">
-   <button class="pill" id="open"><svg class="icon"><use href="#play"/></svg><span>观看实机</span></button>
-   <button id="photo" class="circle" aria-label="取景拍照" title="取景拍照 (C)"><svg class="icon"><use href="#cam"/></svg></button>
+  <div id="exhibit" role="region" aria-label="精选作品相机" aria-roledescription="轮播">
+   <div class="plinth">
+    <div class="device" id="device">
+     <img src="body.svg" class="housing" alt="" draggable="false">
+     <span class="engraving signature" aria-hidden="true"></span>
+     <div id="slot">
+      <div id="scenery">
+       <div id="frame">
+        <img class="scene" id="screen" src="assets/latent-harbor.png" fetchpriority="high" alt="回湾港口的晴昼">
+        <canvas id="harbor" class="scene" width="960" height="540" hidden></canvas>
+       </div>
+       <div class="focusing"></div>
+      </div>
+      <button id="open" aria-label="观看潜影实机"><span id="hoverAction"></span></button>
+     </div>
+     <button class="hardware shutterTop" aria-label="使用快门" title="取景拍照"></button>
+     <button class="hardware red" aria-label="进入取景器" title="取景拍照"><svg class="icon"><use href="#cam"/></svg></button>
+     <div id="command" title="拨动滚轮切换作品" role="group" aria-label="相机控制">
+       <div class="tooth"></div>
+       <button class="hardware pad up" aria-label="放大画面" title="放大"></button>
+       <button class="hardware pad down" aria-label="缩小画面" title="缩小"></button>
+       <button class="hardware pad prev" aria-label="上一件精选作品" title="上一件"></button>
+       <button class="hardware pad nextFilm" aria-label="下一件精选作品" title="下一件"></button>
+       <button class="hardware play" aria-label="播放或打开当前作品" title="打开作品"><svg class="icon"><use href="#play"/></svg></button>
+     </div>
+     <button class="hardware hardwareIndex" aria-label="浏览作品集" title="浏览作品集"><svg class="icon"><use href="#grid"/></svg></button>
+     <button class="hardware hardwareMax" aria-label="放大取景" title="放大取景"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+     <button class="hardware thumbWheel" aria-label="拨到下一件作品" title="左右拖动切换作品"></button>
+    </div>
+   </div>
+   <div class="dock">
+    <button id="legend" aria-live="polite" aria-label="查看本件作品介绍"><span id="caption">潜影 · 回湾纪事</span><span class="typeTime"><span id="kind">摄影叙事游戏</span><span id="time">00:45</span></span></button>
+    <div id="rail" role="group" aria-label="选择相机内的作品"></div>
+   </div>
   </div>
  </div>
- <div class="shelf">
-  <div class="meta"><div id="count"><b>01</b><span></span>05</div><div id="hint">精选作品</div></div>
-  <div id="rail" role="group" aria-label="选择封面作品"></div>
- </div>
- <div class="cameraUI" hidden>
-  <div class="vf"><span>zuliku</span><span id="vfName">LATENT</span></div>
-  <div class="adjust"><button class="glass" id="leave">退出</button><button class="shutter" aria-label="拍照" id="snap"></button><label><span>变焦</span><input id="zoom" type="range" min="100" max="225" step="1" value="115"></label></div>
- </div>
- <div class="flash"></div>
 </section>
 <section id="work">
- <div class="indexhead"><h2>作品索引<sup id="total"></sup></h2><div class="modes"><button aria-label="画廊视图" aria-pressed="true" data-mode="gallery"><svg class="icon"><use href="#grid"/></svg></button><button aria-label="列表视图" aria-pressed="false" data-mode="rows"><svg class="icon"><use href="#list"/></svg></button></div></div>
+ <div class="indexhead"><h2>精选作品<sup id="total"></sup></h2><div class="modes"><button aria-label="画廊视图" aria-pressed="true" data-mode="gallery"><svg class="icon"><use href="#grid"/></svg></button><button aria-label="列表视图" aria-pressed="false" data-mode="rows"><svg class="icon"><use href="#list"/></svg></button></div></div>
  <div id="filters" role="group" aria-label="按作品类型筛选"></div>
  <div id="collection" class="gallery"></div>
  <noscript>请开启 JavaScript 以浏览作品、观看实机影像和试玩游戏。</noscript>
 </section>
 <section id="about">
- <div class="intro"><svg class="spark"><use href="#sun"/></svg><h2>你好，我是叶铭伟。</h2></div>
+ <div class="intro"><span class="signature" aria-hidden="true"></span><h2>关于我</h2></div>
  <div class="bio">
  <p>我在江西农业大学读农林经济管理，也拍照、做游戏，写关于 AI 的公众号。</p>
  <p>做《潜影》时，我把胶片摄影的等待带进了游戏。拍完一张要过片，没洗出来之前，谁也不知道照片是什么样。我希望玩家想起回湾时，也能想起自己站在街边等光的那几秒钟。</p>
@@ -69,7 +91,20 @@
  </div>
 </section>
 </main>
-<footer><a href="#home" class="brand">zuliku</a><span>© 2026 叶铭伟</span><a href="#home">回到顶部</a></footer>
+<div class="cameraUI" id="finder" role="dialog" aria-modal="true" aria-label="相机取景器" hidden>
+ <div id="liveView"></div>
+ <div class="finderHeader"><button class="circle" aria-label="退出取景器" id="leave"><svg class="icon"><use href="#close"/></svg></button><span id="vfName">LATENT</span><button class="circle" id="guides" aria-label="切换构图网格" aria-pressed="true"><svg viewBox="0 0 24 24" class="icon"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg></button></div>
+ <div class="vf"><i></i><i></i><i></i><i></i><b></b></div>
+ <div class="exposure">
+  <div class="settings"><button data-mag="100">1×</button><button data-mag="150">1.5×</button><button data-mag="200">2×</button></div>
+  <div class="scale"><div id="ticks"></div><input aria-label="变焦倍率" id="zoom" type="range" min="100" max="250" value="100" step="1"></div>
+  <div class="adjust"><button class="side" id="reset" aria-label="复位">复位</button><button class="shutter" aria-label="拍照" id="snap"></button><output id="magnify">1.0×</output></div>
+ </div>
+ <div class="flash"></div>
+</div>
+
+
+<footer><span>© 2027 叶铭伟</span><a href="#home">回到顶部</a></footer>
 <dialog id="detail" aria-labelledby="detailTitle"><div class="shell"><div class="pin"><button class="close circle" aria-label="关闭作品"><svg class="icon"><use href="#close"/></svg></button></div><article></article></div></dialog>
 <dialog id="print" aria-label="取景照片"><div class="paper"><img id="printImg" alt="本次拍摄的照片"><div><strong id="label"></strong><span>zuliku</span></div></div><div class="printActions"><button class="glass" id="back">再拍一张</button><a class="pill" id="save" download="zuliku.jpg">保存照片</a></div></dialog>
 </body></html>
