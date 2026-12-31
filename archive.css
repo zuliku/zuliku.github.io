@@ -79,3 +79,11 @@
  #collection .cardCue,#collection .cardCue .icon,#collection .item,#collection .info h3,.contactStrip button{transition:none}
  #collection.rows .item:hover h3,#collection .item:hover .info h3,.contactStrip button:hover{transform:none}
 }
+/* Offer the original film only if the embedded game explicitly reports no usable renderer. */
+#detail:not(.theater) #viewer[data-id=valley] .player.sceneUnavailable{height:clamp(220px,min(58vw,60svh),620px)}
+#viewer .sceneUnavailable .coverShot{filter:none;transform:none;object-fit:cover}
+.sceneRecovery{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:11px;padding:clamp(20px,3vw,46px);color:#fff;background:linear-gradient(0deg,rgba(11,16,24,.86),rgba(11,16,24,.38) 38%,transparent 72%)}
+.sceneRecovery p{margin:0;color:#fff;font-size:clamp(15px,1.2vw,19px);line-height:1.5}
+.sceneRecovery .recoverFilm{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 17px;border-radius:26px;background:#fff;color:#14171b;font-weight:650;font-size:14px;line-height:1.4}
+.sceneRecovery .recoverFilm .icon{width:16px;height:16px}
+.sceneRecovery .recoverFilm:focus-visible{outline:2px solid #fff;outline-offset:4px}
