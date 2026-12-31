@@ -27,7 +27,9 @@
    const trail=[];
    function resize(w,h){
      W=canvas.width=w;H=canvas.height=h;
-     longs=w>470?402:315;rings=w>470?54:42;
+     // Pixel ratio sharpens the canvas, but should not multiply its independent cells on small touchscreens.
+     const logical=canvas.clientWidth||w/(window.devicePixelRatio||1);
+     longs=logical>470?402:315;rings=logical>470?54:42;
      a=Array.from({length:longs},(_,i)=>{
        const u=tau*i/longs,center=point(u),tan=norm(sub(point(u+.001),point(u-.001)));
        const left=norm(cross(tan,[0,0,1])),up=norm(cross(left,tan));
