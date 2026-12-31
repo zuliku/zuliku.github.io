@@ -646,6 +646,23 @@ function showProject(p,choice,index=0){
  if(first)animate($('.shell'),[{opacity:.45},{opacity:1}],245);
  else animate($('.bodycopy'),[{opacity:.48},{opacity:1}],240);
 }
+// The valley itself reports an unavailable WebGL2 renderer. Do not probe another
+// context, guess from device names, or treat a recoverable context loss as failure.
+function offerValleyFilm(child,frame,player,p,stamp){
+ const loading=child.getElementById('loading'),status=child.getElementById('loadtext');
+ if(p.id!=='valley'||!p.video||!loading||loading.hidden||status?.textContent.trim()!=='请用开启了硬件加速的 Chrome 或 Edge 打开。')return false;
+ frame.onload=null;frame.remove();player.classList.add('sceneUnavailable');
+ player.querySelector('.loading')?.remove();player.querySelector('.externalFallback')?.remove();
+ const slate=document.createElement('div'),note=document.createElement('p'),watch=document.createElement('a');
+ slate.className='sceneRecovery';note.setAttribute('role','status');note.textContent='当前浏览器未能启动 3D 漫游。';
+ watch.className='recoverFilm';watch.href=address(p,'film');watch.innerHTML=icon('play')+'看实机片段';
+ watch.onclick=e=>{
+   if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+   e.preventDefault();if(!detail.open||activeWork!==p||session!==stamp)return;
+   history.replaceState(history.state,'',address(p,'film'));mount(p,'film');$('[data-tab="film"]')?.focus({preventScroll:true});
+ };
+ slate.append(note,watch);player.append(slate);$('.tip').textContent='';return true;
+}
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
  activeMode=mode;activeFrame=0;$('#viewer').dataset.mode=mode;
@@ -663,6 +680,7 @@ function mount(p,mode,index=0){
     try{
      const child=f.contentDocument,cw=f.contentWindow;
      if(!child||/404|site not found/i.test(child.title))throw Error('404');
+     if(p.id==='valley'&&offerValleyFilm(child,f,player,p,stamp))return;
      if(p.id==='nova')child.addEventListener('visibilitychange',()=>{
        if(child.hidden&&cw.game?.state==='PLAYING')cw.game.pauseGame?.();
      });
