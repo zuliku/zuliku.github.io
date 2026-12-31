@@ -479,7 +479,8 @@ const groupStatus=document.createElement('span');
 groupStatus.className='archiveStatus';groupStatus.setAttribute('role','status');groupStatus.setAttribute('aria-atomic','true');filterBar.after(groupStatus);
 filterBar.setAttribute('aria-controls',grid.id);
 modeButtons.forEach(b=>b.setAttribute('aria-controls',grid.id));
-let view=grid.classList.contains('rows')?'rows':'gallery',shift=null,revision=0;
+let view=grid.classList.contains('rows')?'rows':'gallery';
+const flights=new Set();
 function cardFor(p){
  if(cards.has(p.id))return cards.get(p.id);
  const a=archive[p.id],m=modeFor(p),live=m==='live',action=live?a.play:'播放';
@@ -526,30 +527,43 @@ function showGroup(moving=false,announce=true){
  });
  if(announce)groupStatus.textContent=filter+'，'+list.length+' 件作品，'+(view==='rows'?'列表':'画廊')+'视图';
 }
+/* Animate the actual cards rather than a full-page snapshot: the filter bar must
+   remain a real hit target even when two choices are tapped a fraction of a second apart. */
+function stopFlights(){for(const a of flights)a.cancel();flights.clear()}
+function trackFlight(el,frames,duration,delay=0){
+ const a=el.animate(frames,{duration,delay,easing:'cubic-bezier(.2,.76,.2,1)',fill:'backwards'});
+ flights.add(a);a.finished.then(()=>flights.delete(a),()=>flights.delete(a));
+}
 function rearrange(name=filter,layout=view){
  if(name===filter&&layout===view)return;
- // Record intent before an asynchronous snapshot. A rapid all → game → all must finish on all.
- filter=name;view=layout;const turn=++revision;
- shift?.skipTransition?.();clearClip(grid);
- const clearNames=()=>{for(const {slot} of cards.values())slot.style.viewTransitionName=''};
- if(!document.startViewTransition||reduce.matches||document.hidden){clearNames();showGroup();return}
- const label=()=>{clearNames();for(const el of grid.children){const r=el.getBoundingClientRect();if(r.bottom>-70&&r.top<innerHeight+70)el.style.viewTransitionName='piece-'+el.firstElementChild.dataset.key}};
- document.documentElement.classList.add('archiveShift');label();
- const next=shift=document.startViewTransition(()=>{if(turn!==revision)return;showGroup(true);label()});
- next.ready?.catch(()=>{});
- next.finished.finally(()=>{if(next!==shift)return;document.documentElement.classList.remove('archiveShift');clearNames();shift=null}).catch(()=>{});
+ const moving=!reduce.matches&&!paused&&!document.hidden&&typeof grid.animate==='function';
+ const oldView=view,before=new Map(),near=r=>r.width>0&&r.height>0&&r.bottom>-48&&r.top<innerHeight+48;
+ if(moving)for(const slot of grid.children){const r=slot.getBoundingClientRect();if(near(r))before.set(slot,r)}
+ stopFlights();filter=name;view=layout;clearClip(grid);showGroup(moving);
+ if(!moving)return;
+ // Batch all final reads before starting compositor animations. Text never stretches.
+ const plans=[];for(const slot of grid.children){const box=slot.getBoundingClientRect();if(near(box))plans.push([slot,before.get(slot),box])}
+ const bound=(v,m)=>Math.min(m,Math.max(-m,v));
+ plans.forEach(([slot,from,to],i)=>{
+   const layoutChanged=oldView!==view;
+   const x=from?bound(from.left-to.left,Math.min(140,innerWidth*.15)):0;
+   const y=from?bound(from.top-to.top,Math.min(180,innerHeight*.22)):10;
+   if(from&&Math.abs(x)<1&&Math.abs(y)<1&&!layoutChanged)return;
+   const opacity=from?(layoutChanged ? .55 : .83):.15;
+   trackFlight(slot,[{transform:'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)',opacity},{transform:'none',opacity:1}],from?345:280,from?0:Math.min(i,3)*15);
+ });
 }
 categoryNames.forEach(name=>{
  const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-controls',grid.id);b.onclick=()=>rearrange(name);filterBar.append(b);
 });
 modeButtons.forEach(b=>b.onclick=()=>rearrange(filter,b.dataset.mode));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const card of cards.values())card.rest()});
-reduce.addEventListener?.('change',()=>{if(reduce.matches)for(const card of cards.values())card.rest()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFlights();for(const card of cards.values())card.rest()}});
+reduce.addEventListener?.('change',()=>{if(reduce.matches){stopFlights();for(const card of cards.values())card.rest()}});
 showGroup(false,false);
 function address(p,choice=''){return '#/work/'+p.id+((choice&&choice!==modeFor(p))?'/'+choice:'')}
 function visit(id,choice='',trigger=document.activeElement){
  const p=projects.find(x=>x.id===id);if(!p)return;
- shift?.skipTransition?.();
+ stopFlights();
  lastFocused=trigger;
  history.pushState({work:true},'',address(p,choice));route();
 }
