@@ -557,7 +557,7 @@ const flights=new Set();
 const posterDimensions={"latent":[960,540,[480,720]],"hello":[1920,1080,[480,960]],"valley":[1440,860,[480,960]],"train":[1920,868,[480,960]],"snow":[1536,864,[480,960]],"nova":[1280,720,[480,960]],"luma":[1800,1149,[480,960]],"classflow":[512,512,[]],"moji":[1456,1800,[480,960]],"bering":[810,1440,[480]],"photo":[1200,750,[480,960]]};
 function posterSizes(index,count){
  if(view==='rows')return 'auto, (max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
- const small=count===11&&index>=2&&index<=4,wide=count%2===1&&index===count-1;
+ const small=count===3||(count===11&&index>=2&&index<=4),wide=count%2===1&&index===count-1;
  // Lazy auto sizes follows the rendered slot; older browsers use the same gallery breakpoints.
  return 'auto, (max-width:720px) 88vw, (max-width:1120px) '+(wide?'88vw':'42vw')+', '+(small?'(max-width:2200px) 27vw, 580px':wide&&count!==11?'(max-width:2200px) 88vw, 1940px':'(max-width:2200px) 42vw, 910px');
 }
@@ -682,14 +682,40 @@ function returnToIndex(bookmark,card){
  // pull the reader back after they have focused another control or opened a work.
  place();requestAnimationFrame(()=>{if(performance.now()-start<250)place()});
 }
+// The artwork, not the live dialog or its controls, travels from the index into the work.
+let mediaFlight=null;
+function clearMediaFlight(){if(mediaFlight){const f=mediaFlight;mediaFlight=null;f.motion?.cancel();f.node.remove()}}
+function captureMedia(trigger){
+ if(reduce.matches||!fine.matches||innerWidth<940)return null;
+ const poster=trigger?.closest?.('#collection .item')?.querySelector('.poster');
+ const img=poster?.querySelector('img');
+ if(!img?.complete||!img.naturalWidth||poster.querySelector('video.ready'))return null;
+ const r=poster.getBoundingClientRect();
+ if(r.width<80||r.height<80||r.top<100||r.top>innerHeight*.83||Math.min(r.bottom,innerHeight)-r.top<r.height*.55)return null;
+ const style=getComputedStyle(poster),art=getComputedStyle(img);
+ return {rect:r,src:img.currentSrc||img.src,radius:style.borderRadius||'18px',position:art.objectPosition||'50% 50%'};
+}
+function showMediaFlight(from){
+ if(!from||!detail.open)return;
+ const player=$('#player');if(!player)return;
+ const to=player.getBoundingClientRect(),r=from.rect;
+ if(to.width<160||to.height<120||to.top<100||to.top>innerHeight*.8||Math.abs(Math.log((r.width/r.height)/(to.width/to.height)))>.5)return;
+ const node=document.createElement('span');if(!node.animate)return;
+ node.className='mediaFlight';node.setAttribute('aria-hidden','true');
+ Object.assign(node.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',borderRadius:getComputedStyle(player).borderRadius||'18px'});
+ const img=document.createElement('img');img.src=from.src;img.alt='';img.style.objectPosition=from.position;node.append(img);
+ detail.append(node);const translate=`translate3d(${r.left-to.left}px,${r.top-to.top}px,0) scale(${r.width/to.width},${r.height/to.height})`;
+ const motion=node.animate([{transform:translate,opacity:1,borderRadius:from.radius},{transform:'none',opacity:1,offset:.74,borderRadius:node.style.borderRadius},{transform:'none',opacity:0}],{duration:470,easing:'cubic-bezier(.26,.76,.2,1)',fill:'both'});
+ mediaFlight={node,motion};motion.finished.then(()=>{if(mediaFlight?.node===node){node.remove();mediaFlight=null}},()=>{});
+}
 function visit(id,choice='',trigger=document.activeElement){
  const p=projects.find(x=>x.id===id);if(!p)return;
- stopFlights();
+ stopFlights();const flight=captureMedia(trigger);
  lastFocused=trigger;
- const bookmark=indexBookmark(trigger);history.pushState(bookmark?{work:true,indexReturn:bookmark}:{work:true},'',address(p,choice));route();
+ const bookmark=indexBookmark(trigger);history.pushState(bookmark?{work:true,indexReturn:bookmark}:{work:true},'',address(p,choice));route();showMediaFlight(flight);
 }
 function cleanup(){
- session++;for(const stop of unbind.splice(0)){try{stop()}catch{}}
+ clearMediaFlight();session++;for(const stop of unbind.splice(0)){try{stop()}catch{}}
  const frame=$('.player iframe');if(frame)frame.remove();
  clearClip(detail);$('.player')?.replaceChildren();
 }
@@ -708,6 +734,7 @@ function closeFull(){
  const full=$('#expand');if(full){full.setAttribute('aria-pressed','false');full.setAttribute('aria-label','放大体验');full.innerHTML=icon('full')}
 }
 function toggleFull(){
+ clearMediaFlight();
  const b=$('#expand');
  if(detail.classList.contains('theater')||document.fullscreenElement){closeFull();return}
  detail.classList.add('theater');
@@ -902,6 +929,7 @@ function route(){
 }
 let leaving=false;
 function dismiss(){
+ clearMediaFlight();
  if(detail.classList.contains('theater')){closeFull();return}
  if(leaving||!detail.open)return;
  const original=location.hash;
