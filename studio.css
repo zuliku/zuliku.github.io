@@ -623,3 +623,9 @@ html[data-light=off] .stage[data-scene=creation] #art:before{background:radial-g
  .panelPads button{padding-inline:12px}
 }
 .panel{background:linear-gradient(140deg,#171b22,#0a0e14 80%);box-shadow:inset 1px 1px 1px #ffffff22,inset 0 -2px 2px #000c,0 16px 40px #0305084d,0 2px 8px #05040530}
+
+/* An authentic first frame stays visible until the first decoded video frame. */
+.reelScreen{position:relative;isolation:isolate;min-width:0;aspect-ratio:16/9;background:#090b10;border-radius:14px;overflow:hidden}
+#reelPoster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:1;opacity:1;transition:opacity .3s var(--curve),visibility 0s linear}
+#reelPoster.ready{opacity:0;visibility:hidden;transition:opacity .28s var(--curve),visibility 0s linear .28s}
+@media(prefers-reduced-motion:reduce){#reelPoster{transition:none!important}}

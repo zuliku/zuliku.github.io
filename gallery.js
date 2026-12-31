@@ -234,7 +234,18 @@ motionPreference();reduce.addEventListener?.('change',motionPreference);
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('pageshow',wake);
 
-const montage=$('#montage'),atTime=$('#atTime'),chapters=$('.sequences');
+const montage=$('#montage'),atTime=$('#atTime'),chapters=$('.sequences'),reelPoster=$('#reelPoster');
+let chapterPreview=null;
+function prepareReel(){
+ if(!reelPoster.getAttribute('src'))reelPoster.src=montage.dataset.poster;
+ if(!chapterPreview){chapterPreview=new Image();chapterPreview.fetchPriority='low';chapterPreview.src='assets/chapters.jpg'}
+}
+$('#showReel').addEventListener('pointerenter',prepareReel,{once:true});
+$('#showReel').addEventListener('focus',prepareReel,{once:true});
+window.addEventListener('load',()=>{
+ if(navigator.connection?.saveData)return;
+ if(window.requestIdleCallback)window.requestIdleCallback(prepareReel,{timeout:2400});else setTimeout(prepareReel,1900);
+},{once:true});
 const cuts=[[0,'latent'],[5.625,'bering'],[8.25,'train'],[13.25,'valley'],[17.75,'hello'],[23.5,'nova'],[26.3541667,'hello']];
 let chapter=-1,pendingSeek=null;
 function cue(forced){
@@ -267,7 +278,7 @@ function startReel(){
  }
  $('#reelError').hidden=true;
  document.title='作品集锦 / zuliku';
- clearClip(grid);montage.poster=montage.dataset.poster;pendingSeek=null;reel.showModal();$('#endReel').focus({preventScroll:true});wake();
+ clearClip(grid);prepareReel();reelPoster.hidden=false;reelPoster.classList.remove('ready');montage.poster=montage.dataset.poster;pendingSeek=null;reel.showModal();$('#endReel').focus({preventScroll:true});wake();
  montage.src='assets/showreel.mp4';chapter=-1;cue(0);
  montage.play().catch(()=>{});
  animate($('.cinema'),[{transform:'translateY(24px) scale(.97)',opacity:.1},{transform:'none',opacity:1}],510);
@@ -277,7 +288,7 @@ function restoreReelFocus(){
 }
 function stopReel(restore=true){
  if(!reel.open)return;
- pendingSeek=null;montage.pause();montage.removeAttribute('src');montage.load();
+ pendingSeek=null;montage.pause();montage.removeAttribute('src');montage.load();reelPoster.hidden=true;reelPoster.classList.remove('ready');
  document.title='zuliku — 叶铭伟的 AI 作品集';
  reel.close();wake();if(restore)restoreReelFocus();
 }
@@ -294,6 +305,7 @@ $('#endReel').onclick=closeReel;
 reel.onclick=e=>{if(e.target===reel)closeReel()};
 reel.addEventListener('cancel',e=>{e.preventDefault();closeReel()});
 montage.addEventListener('timeupdate',()=>cue());
+montage.addEventListener('loadeddata',()=>{if(reel.open)reelPoster.classList.add('ready')});
 montage.addEventListener('loadedmetadata',()=>{
  if(!reel.open||pendingSeek===null)return;const seek=pendingSeek;pendingSeek=null;
  montage.currentTime=Math.min(seek.time,Math.max(0,montage.duration-.02));cue(seek.index);
@@ -653,7 +665,10 @@ function showProject(p,choice,index=0){
  });
  $('.next').onclick=()=>nextProject(1);
  mount(p,choice,index);
- animate(first?$('.shell'):$('article'),[{opacity:.35,transform:'translateY(28px) scale(.982)'},{opacity:1,transform:'none'}],490);
+ // Project-navigation targets stay put. On a tall article, scaling the whole shell
+ // used to displace the close button by more than its own height.
+ if(first)animate($('.shell'),[{opacity:.45},{opacity:1}],245);
+ else animate($('.bodycopy'),[{opacity:.48},{opacity:1}],240);
 }
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
@@ -693,7 +708,7 @@ function mount(p,mode,index=0){
  else if(a.custom==='hand'&&canDraw)letterpress(player);
  else if(a.custom==='hand')player.innerHTML='<img src="assets/moji.webp" alt="墨记手写体样张" style="max-width:100%;max-height:60vh;margin:auto">';
  else if(a.custom==='contact')contactSheet(player,p,index);
- animate(player,[{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],300);
+ animate(player,[{opacity:.42},{opacity:1}],225);
  unbind.push(()=>{player.className='player'});
 }
 function photographs(host,stills,initial=0){
