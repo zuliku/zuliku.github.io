@@ -518,9 +518,10 @@ const flights=new Set();
 // Gallery-only derivatives. Original images remain available inside each work and as high-DPR candidates.
 const posterDimensions={"latent":[960,540,[480]],"hello":[1920,1080,[480,960]],"valley":[1440,860,[480,960]],"train":[1920,868,[480,960]],"snow":[1536,864,[480,960]],"nova":[1280,720,[480,960]],"luma":[1800,1149,[480,960]],"classflow":[512,512,[]],"moji":[1456,1800,[480,960]],"bering":[810,1440,[480]],"photo":[1200,750,[480,960]]};
 function posterSizes(index,count){
- if(view==='rows')return '(max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
- const small=count===11&&index>=2&&index<=4;
- return '(max-width:720px) 88vw, (max-width:1120px) 42vw, '+(small?'(max-width:2200px) 27vw, 580px':'(max-width:2200px) 42vw, 910px');
+ if(view==='rows')return 'auto, (max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
+ const small=count===11&&index>=2&&index<=4,wide=count%2===1&&index===count-1;
+ // Lazy auto sizes follows the rendered slot; older browsers use the same gallery breakpoints.
+ return 'auto, (max-width:720px) 88vw, (max-width:1120px) '+(wide?'88vw':'42vw')+', '+(small?'(max-width:2200px) 27vw, 580px':wide&&count!==11?'(max-width:2200px) 88vw, 1940px':'(max-width:2200px) 42vw, 910px');
 }
 function cardPoster(p,index,count){
  const entry=posterDimensions[p.id];if(!entry)return '';

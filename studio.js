@@ -229,3 +229,35 @@
      suspend(on){if(on===suspended)return;suspended=on;if(on)flash(null);refresh?.()}};
  };
 })();
+
+/* A quiet index appears only after the landing header has left the screen. */
+(() => {
+ 'use strict';
+ const rail=document.getElementById('sectionTrack'),header=document.querySelector('#home header');
+ if(!rail||!header)return;
+ const links=Array.from(rail.querySelectorAll('a'));
+ const sections=links.map(link=>document.querySelector(link.getAttribute('href')));
+ const wide=matchMedia('(min-width:1121px)');
+ let queued=false,active=-1;
+ function update(){
+  queued=false;
+  if(!wide.matches){rail.hidden=true;return}
+  const line=innerHeight*.46;
+  let index=0;
+  for(let i=1;i<sections.length;i++)if(sections[i]?.getBoundingClientRect().top<=line)index=i;
+  if(index!==active){
+   active=index;rail.dataset.section=sections[index].id;
+   links.forEach((link,i)=>{if(i===index)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+  }
+  rail.hidden=header.getBoundingClientRect().bottom>=-8&&!rail.contains(document.activeElement);
+ }
+ function request(){if(queued)return;queued=true;requestAnimationFrame(update)}
+ window.addEventListener('scroll',request,{passive:true});
+ window.addEventListener('resize',request,{passive:true});
+ window.addEventListener('hashchange',request);
+ window.addEventListener('pageshow',request);
+ rail.addEventListener('focusout',request);
+ wide.addEventListener?.('change',request);
+ if('ResizeObserver' in window)new ResizeObserver(request).observe(document.querySelector('main'));
+ update();
+})();
