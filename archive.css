@@ -124,3 +124,15 @@
  .frameSheet .more{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(178px,76%,320px);grid-template-columns:none;column-gap:11px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:3px;margin-inline:-3px;padding:5px 3px 8px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
  .frameSheet .stillLink{scroll-snap-align:start}
 }
+
+/* Three films make one coherent row on a wide exhibition wall. Keep the
+   geographic portrait's complete headline, both dated islands and flags in view. */
+@media(min-width:1121px){
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) > .itemSlot{grid-column:auto}
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) .poster{aspect-ratio:1.25}
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) .info h3{font-size:clamp(19px,1.55vw,30px)}
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) [data-key="bering"] .poster{background:radial-gradient(ellipse at 48% 57%,#0a384f,#082839 85%)}
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) [data-key="bering"] .poster > img{width:88%;height:100%;inset:0 6%;object-fit:cover;object-position:50% 18%;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+ #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) [data-key="bering"]:hover .poster > img{transform:none}
+}
