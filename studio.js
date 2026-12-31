@@ -78,7 +78,7 @@
   const panel=one('#panel'),g=panel.getContext('2d');if(!g)return;
   const cols=84,rows=33,n=cols*rows;
   const pads=many('[data-sign]'),info=one('#panelInfo'),clear=one('#wipe'),download=one('#saveArt');
-  const phases=['轻触点阵，切换图案','小横发来一个笑脸','送你一颗跳动的心','拖动点亮，再画一次擦除'];
+  const phases=['签名','小横','心跳','涂鸦：拖动绘制，再画一次擦除'];
   const frame=new Float32Array(n),offset=new Float32Array(n*2);
   const dots=Array.from({length:4},()=>new Float32Array(n));
   const sig=dots[0],face=dots[1],heart=dots[2],ink=dots[3];
