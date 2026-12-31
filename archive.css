@@ -35,8 +35,9 @@
 .contactStrip{scrollbar-width:none}
 .contactStrip::-webkit-scrollbar{display:none}
 .contactStrip button:focus-visible{outline:2px solid #88bcff!important;outline-offset:-2px}
-html.archiveShift::view-transition-old(root){animation:none;opacity:0}
-html.archiveShift::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* Snapshot the moving works only. Filters and view controls stay live during the animation. */
+html.archiveShift{view-transition-name:none}
+html.archiveShift::view-transition{pointer-events:none}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  #collection.gallery .cardCue{gap:0;color:var(--soft)}
  #collection.gallery .cardCue span{max-width:0;overflow:hidden;opacity:0;transition:max-width .32s var(--curve),opacity .23s,margin-right .3s}

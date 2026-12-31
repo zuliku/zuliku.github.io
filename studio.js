@@ -91,8 +91,8 @@
     const z=(u*u+v*v-1)**3-u*u*v*v*v;
     if(z<0)set(heart,x,y,x<39&&y<11&&u*u+v*v<1.03?.6:1);
   }
-  let mode=0,raf=0,live=false,hover=false,dragging=false,paint=1,lastTime=0,kbd=false,ax=41,ay=16,lastX=0,lastY=0,dirty=true;
-  const tints=[[85,169,255],[106,253,168],[255,90,110],[255,168,72]];
+  let mode=0,raf=0,live=false,hover=false,dragging=false,paint=1,lastTime=0,kbd=false,ax=41,ay=16,hx=41,hy=16,lastX=0,lastY=0,brush=0,dirty=true;
+  const tints=[[85,169,255],[106,253,168],[255,90,110],[255,168,72]];let tint=tints[0].slice();
   const img=new Image();
   img.onload=()=>{
     try{
@@ -120,20 +120,24 @@
     wake();
   }
   function draw(force=false){
-    const active=dots[mode],rgb=tints[mode],fixed=force||suspended||calm.matches||mode===3;
+    const active=dots[mode],target=tints[mode],fixed=force||suspended||calm.matches||mode===3;
+    const dt=Math.max(.35,Math.min(2.5,(performance.now()-lastTime)/16.67||1));
+    const blend=1-Math.pow(.76,dt);
+    tint=tint.map((v,k)=>fixed?target[k]:v+(target[k]-v)*blend);
+    const rgb=tint.map(Math.round);
     const beat=mode===2&&!fixed?Math.pow(Math.max(0,Math.sin(performance.now()*.005)),8):0;
-    let unsettled=mode===2&&!fixed;g.clearRect(0,0,840,330);
+    let unsettled=!fixed&&(mode===2||tint.some((v,k)=>Math.abs(v-target[k])>.6));g.clearRect(0,0,840,330);
     const groups=Array.from({length:15},()=>[]);
     for(let k=0;k<n;k++){
       const x=k%cols,y=Math.floor(k/cols);
       let vx=0,vy=0,intensity=active[k];
       if(!fixed&&hover){
-        const dx=x-ax,dy=y-ay,r=Math.hypot(dx,dy);
+        const dx=x-hx,dy=y-hy,r=Math.hypot(dx,dy);
         if(r<10){const a=Math.atan2(dy,dx),f=(10-r)**2*.053;vx=f*Math.cos(a);vy=f*Math.sin(a);intensity=Math.max(intensity,f*.125)}
       }
       const u=k*2;
-      frame[k]=fixed?intensity:frame[k]+(intensity-frame[k])*.24;
-      offset[u]=fixed?0:offset[u]+(vx-offset[u])*.28;offset[u+1]=fixed?0:offset[u+1]+(vy-offset[u+1])*.28;
+      frame[k]=fixed?intensity:frame[k]+(intensity-frame[k])*blend;
+      offset[u]=fixed?0:offset[u]+(vx-offset[u])*(1-Math.pow(.72,dt));offset[u+1]=fixed?0:offset[u+1]+(vy-offset[u+1])*(1-Math.pow(.72,dt));
       if(Math.abs(frame[k]-intensity)+Math.abs(offset[u]-vx)+Math.abs(offset[u+1]-vy)>.01)unsettled=true;
       groups[Math.round(frame[k]*14)].push(k);
     }
@@ -161,23 +165,30 @@
   function move(e){
     const rect=panel.getBoundingClientRect();
     const bound=(n,min,max)=>Math.max(min,Math.min(n,max));
-    ax=bound(Math.floor((e.clientX-rect.left)*cols/rect.width),0,cols-1);
-    ay=bound(Math.floor((e.clientY-rect.top)*rows/rect.height),0,rows-1);
+    if(!rect.width||!rect.height)return;
+    hx=bound((e.clientX-rect.left)*cols/rect.width-.5,0,cols-1);
+    hy=bound((e.clientY-rect.top)*rows/rect.height-.5,0,rows-1);
+    ax=bound(Math.round(hx),0,cols-1);ay=bound(Math.round(hy),0,rows-1);
     hover=true;kbd=false;dirty=true;wake();
   }
   function trace(){
     const steps=Math.max(1,Math.abs(ax-lastX),Math.abs(ay-lastY));
-    for(let s=0;s<=steps;s++)set(ink,Math.round(lastX+(ax-lastX)*s/steps),Math.round(lastY+(ay-lastY)*s/steps),paint);
+    for(let s=0;s<=steps;s++){
+      const x=Math.round(lastX+(ax-lastX)*s/steps),y=Math.round(lastY+(ay-lastY)*s/steps);
+      for(let dy=-brush;dy<=brush;dy++)for(let dx=-brush;dx<=brush;dx++)if(dx*dx+dy*dy<=brush*brush)set(ink,x+dx,y+dy,paint);
+    }
     lastX=ax;lastY=ay;dirty=true;wake();
   }
   panel.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary)return;
     move(e);if(mode!==3)return;
-    dragging=true;panel.setPointerCapture(e.pointerId);
+    brush=e.pointerType==='touch'&&panel.getBoundingClientRect().width<560?1:0;
+    dragging=true;panel.setPointerCapture?.(e.pointerId);
     lastX=ax;lastY=ay;paint=ink[ay*cols+ax]?0:1;trace();
   };
-  panel.onpointermove=e=>{if(e.isPrimary){move(e);if(dragging&&mode===3)trace()}};
-  panel.onpointercancel=panel.onlostpointercapture=()=>{dragging=false;dirty=true;wake()};
+  panel.onpointermove=e=>{if(e.isPrimary&&(e.pointerType!=='touch'||dragging)){move(e);if(dragging&&mode===3)trace()}};
+  panel.onpointerup=e=>{dragging=false;if(e.pointerType==='touch')hover=false;dirty=true;wake()};
+  panel.onpointercancel=panel.onlostpointercapture=()=>{dragging=false;hover=false;dirty=true;wake()};
   panel.onpointerleave=()=>{hover=false;dirty=true;wake()};
   panel.onclick=()=>{if(mode!==3)choose((mode+1)%3)};
   panel.onkeydown=e=>{
