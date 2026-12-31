@@ -12,8 +12,6 @@ html[data-light=off] body {
 }
 html[data-light=off] .stage{background:radial-gradient(ellipse 55% 65% at 70% 31%,#272729 0%,transparent 99%),#141516}
 html[data-light=off] header{mix-blend-mode:normal}
-.revealLight::view-transition-old(root),.revealLight::view-transition-new(root){animation:none;mix-blend-mode:normal}
-.revealLight::view-transition-new(root){z-index:1}
 html{scrollbar-width:thin;scrollbar-color:#9499a177 transparent}
 a,button,canvas{outline-offset:4px}
 button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #459afa}
@@ -643,3 +641,7 @@ html[data-light=off] .stage[data-scene=creation] #art:before{background:radial-g
 @keyframes section-enter{from{opacity:0;transform:translate(7px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
 @media(max-width:1120px){#sectionTrack{display:none}}
 @media(prefers-reduced-motion:reduce){#sectionTrack,#sectionTrack a i,#sectionTrack a span{animation:none;transition:none}}
+
+/* Keep every real control clickable while the theme changes. */
+.themeWave{position:fixed;inset:0;z-index:8;pointer-events:none!important;background:radial-gradient(circle at var(--pulse-x) var(--pulse-y),color-mix(in srgb,var(--signal) 20%,transparent),color-mix(in srgb,var(--signal) 8%,transparent) 33%,transparent 70%);will-change:clip-path,opacity}
+@media(prefers-reduced-motion:reduce){.themeWave{display:none!important}}

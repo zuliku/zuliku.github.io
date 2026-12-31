@@ -57,21 +57,25 @@
     meter?.refresh();window.dispatchEvent(new Event('daylight'));
   }
   apply(root.dataset.light==='off');
-  let busy=false;
-  button.onclick=event=>{
-    if(busy)return;
-    const dark=root.dataset.light!=='off';
-    try{localStorage.setItem('zuliku-light',dark?'off':'on')}catch{}
-    if(!document.startViewTransition||calm.matches){apply(dark);return}
+  let wave=null,glow=null;
+  function clearWave(){glow?.cancel();wave?.remove();glow=wave=null}
+  function pulse(event){
+    clearWave();if(calm.matches||!button.animate)return;
     const box=button.getBoundingClientRect(),x=event.clientX||box.left+box.width/2,y=event.clientY||box.top+box.height/2;
     const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-    busy=true;
-    root.classList.add('revealLight');
-    const scene=document.startViewTransition(()=>apply(dark));
-    scene.ready.then(()=>{
-      root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},{duration:600,easing:'cubic-bezier(.32,.04,.22,1)',pseudoElement:'::view-transition-new(root)'});
-    }).catch(()=>{});
-    scene.finished.finally(()=>{root.classList.remove('revealLight');busy=false}).catch(()=>apply(dark));
+    // A decorative, non-intercepting light pulse over the live page; no snapshot or busy period.
+    const el=document.createElement('span');el.className='themeWave';el.setAttribute('aria-hidden','true');
+    el.style.setProperty('--pulse-x',x+'px');el.style.setProperty('--pulse-y',y+'px');document.body.append(el);wave=el;
+    const clip=n=>'circle('+n+'px at '+x+'px '+y+'px)';
+    glow=el.animate([{clipPath:clip(0),opacity:.7},{clipPath:clip(r*.56),opacity:.55,offset:.55},{clipPath:clip(r),opacity:0}],{duration:480,easing:'cubic-bezier(.25,.52,.18,1)'});
+    glow.finished.then(()=>{if(wave===el){el.remove();wave=glow=null}},()=>{});
+    button.querySelectorAll('svg').forEach(icon=>icon.animate?.([{transform:'scale(.72) rotate(-35deg)'},{transform:'scale(1.08) rotate(5deg)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.22,.7,.2,1)'}));
+  }
+  calm.addEventListener?.('change',()=>{if(calm.matches)clearWave()});
+  button.onclick=event=>{
+    const dark=root.dataset.light!=='off';
+    try{localStorage.setItem('zuliku-light',dark?'off':'on')}catch{}
+    apply(dark);pulse(event);
   };
  }
  function lightBoard(){
