@@ -2,13 +2,13 @@
 
 [打开作品集](https://zuliku.github.io/)　·　[播放集锦](https://zuliku.github.io/#/reel)　·　[直接试玩 Nova Strike](https://zuliku.github.io/play/nova/)　·　[进入拾光之谷](https://zuliku.github.io/play/valley/)　·　[摄影札记](https://zuliku-photo.ymw20060723.chatgpt.site)
 
-[![叶铭伟的 AI 作品集，悬浮粒子流场](assets/portfolio-share.jpg)](https://zuliku.github.io/)
+[![叶铭伟的 AI 作品集，字体编排](assets/portfolio-share.jpg)](https://zuliku.github.io/)
 
 我叫叶铭伟，在江西农业大学读农林经济管理。我喜欢拍照、琢磨镜头，也用 AI Agent 做游戏、短片和日常工具。这里收录了其中 11 件作品。
 
-首页的互动点阵从两层交叠的悬浮粒子流场开始。不同相位的曲面交织成微珠、光梭、晶粒与细丝，风浪不断改变它们的远近和光泽。指针推动柔和涡流，轻触产生固定波心的涟漪。背景的干涉点阵也随流向和时刻变化。左右滑动、切换图标，或聚焦画面后按方向键，可以在「流场」「环结」和「回湾」之间切换。关于页采用简洁的双栏排版，文字、外部链接与低亮度环境点阵融为一体。
+首页以中文姓名和拉丁别名的字体编排为主视觉，保留低亮度、柔和响应指针的环境点阵与深浅主题。关于页采用简洁的双栏排版。原有作品与网页体验保持不变。
 
-「回湾」来自《潜影》1966 年的晴昼场景，用 22 张原始图层和精灵图重现渡船、火车、灯塔、海鸥和人物的动作。从首页播放[约 29 秒的静音集锦](assets/showreel.mp4)，点片名就可以直接进入镜头里的作品。地理镜头见[影像与地形数据署名](assets/bering-credits.md)。
+从首页播放[约 29 秒的静音集锦](assets/showreel.mp4)，点片名就可以直接进入镜头里的作品。地理镜头见[影像与地形数据署名](assets/bering-credits.md)。
 
 ## 游戏与互动
 
@@ -40,4 +40,4 @@
 
 网站使用原生 HTML、CSS、JavaScript。下载后在根目录运行 `python -m http.server 8080`，浏览器访问 [localhost:8080](http://localhost:8080/) 即可预览。游戏与互动实验通过相对路径独立加载。
 
-[Manrope 字体许可](fonts/manrope-OFL.txt) · [Space Grotesk 字体许可](fonts/space-grotesk-OFL.txt) · [墨记字形来源与许可](fonts/moji-OFL.txt)。拾光之谷的 Three.js 许可保留在网页内。各项素材与第三方组件沿用其各自许可。
+[首页 Noto Serif CJK 字体子集许可](fonts/editorial-name-OFL.txt) · [Bodoni Moda 字体子集许可](fonts/editorial-alias-OFL.txt) · [Manrope 字体许可](fonts/manrope-OFL.txt) · [Space Grotesk 字体许可](fonts/space-grotesk-OFL.txt) · [墨记字形来源与许可](fonts/moji-OFL.txt)。拾光之谷的 Three.js 许可保留在网页内。各项素材与第三方组件沿用其各自许可。

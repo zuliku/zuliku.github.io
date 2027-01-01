@@ -51,14 +51,14 @@
    cols=Math.ceil(width/gap)+1;rows=Math.ceil(height/gap)+1;
    originX=(width-(cols-1)*gap)/2;originY=(height-(rows-1)*gap)/2;
    hashStride=cols*2+12;occupied=new Uint8Array(hashStride*(rows*2+12));
-   const rect=root.getBoundingClientRect(),part=root.querySelector(finish?'.aboutIdentity':'#art')?.getBoundingClientRect();
+   const rect=root.getBoundingClientRect(),part=finish?root.querySelector('.aboutIdentity')?.getBoundingClientRect():null;
    // The closing page no longer requires a signature panel. Put its ambient
    // wave in lower-left negative space, rather than drawing behind the biography.
    if(finish)center={x:part?.width?part.left+part.width*.48-rect.left:width*.32,y:height*.80,w:width*.76,h:Math.max(160,height*.85)};
    else center=part?.width?{x:part.left+part.width/2-rect.left,y:part.top+part.height/2-rect.top,w:part.width,h:part.height}:{x:width*.68,y:height*.45,w:width*.55,h:width*.36};
    spots.length=0;cursor.power=cursor.vx=cursor.vy=0;cursor.on=false;trail.length=pulses.length=0;
    const zones=[];
-   for(const [selector,soft] of finish?[['.aboutIdentity',6],['.bio',7]]:[['.story',7],['.selector',4],['header nav',4],['.brand',4]]){
+   for(const [selector,soft] of finish?[['.aboutIdentity',6],['.bio',7]]:[['.heroKicker',3],['.heroName',4],['.heroAlias',3],['.heroDescription',4],['.heroActions',3],['header nav',4],['.brand',4]]){
      const b=root.querySelector(selector)?.getBoundingClientRect();
      if(b?.width&&b?.height)zones.push({left:b.left-rect.left,right:b.right-rect.left,top:b.top-rect.top,bottom:b.bottom-rect.top,soft:gap*soft});
    }
@@ -80,7 +80,7 @@
      const a=px+.13*py,b=(py-.15*px)*.86;
      const len=Math.sqrt(a*a+b*b),theta=Math.atan2(b,a);
      const swirl=theta*3.0+len*8;
-     const clear=finish?.89:.16+.84*smooth((len-.27)/.19),quiet=finish?.69+.31*(1-smooth((x/width-.43)/.5)):1;
+     const clear=finish?.89:1,quiet=finish?.69+.31*(1-smooth((x/width-.43)/.5)):.57+.23*smooth((x/width-.25)/.65);
      // Use the same quiet zone in every interaction, not only idle paint.
      const mask=gutter*clear*quiet*smooth((y-29)/72);
      const veil=mask*smooth((height-y)/(height*(finish?.12:.19)));
@@ -163,13 +163,14 @@
         p.facet=p.phase>.936&&(fil+inter)>.72&&p.gutter>.22;
         if(p.veil>0){
           const rim=p.len-.42-.055*(p.s*ct+p.c*st)-.025*(p.b*ca+p.a*sa);
-          const strip=Math.max(0,1-Math.abs(rim)*5.8);
+          const strip=finish?Math.max(0,1-Math.abs(rim)*5.8):0;
           const arc=.47+.33*(p.m*cb-p.n*sb)+.17*(p.s*cc-p.c*sc);
           const y=p.y/height,surf=clamp(1-Math.abs(y-crest)*6.7),surf2=clamp(1-Math.abs(y-back)*10);
           const chip=p.phase>.975?Math.max(0,Math.sin(14*p.phase-time*1.4+p.swirl))*.30:0;
           const emphasis=.42+.58*Math.max(strip,surf,pulse*.5);
           light=(.065+strip*strip*(.13+.27*arc)+pulse*(surf*surf*.19+surf2*surf2*.10)
             +emphasis*(fil*.25+inter*.19+mix*.16)+chip*(.39+surf))*p.veil;
+          if(!finish)light*=.67;
           if(finish){const low=(.070+.17*surf*surf+.07*fil+.06*inter)*p.veil*smooth((y-.49)/.26)*(1-smooth((u-.38)/.45));light=light*.68+low;}
         }
         if((drifting||tight)&&p.gutter>.001){
@@ -216,7 +217,7 @@
           p.dx+=p.vx*dt;p.dy+=p.vy*dt;
           if(Math.abs(p.dx)+Math.abs(p.dy)+Math.abs(p.vx)+Math.abs(p.vy)<.16)p.dx=p.dy=p.vx=p.vy=0;
         }else if(forced||moving<=0){p.dx=p.dy=p.vx=p.vy=0}
-        light=clamp(light,0,finish?.46:.68);
+        light=clamp(light,0,finish?.46:.43);
         p.heat=forced?light:light+(p.heat-light)*(light>p.heat?.38:.84);
         if(p.heat<.014)continue;
         pools[p.lane*64+Math.min(63,Math.floor(p.heat*63))].push(p);
@@ -300,7 +301,7 @@
   function tick(now){
     request=0;
     if(!running||document.hidden||detached||reduced.matches)return;
-    // Keep the background quieter when drawing is expensive, reserving time for the foreground sculpture and input.
+    // Keep the background quieter when drawing is expensive, reserving time for the main content and input.
     const interval=moving>0?(renderCost>18?48:renderCost>8?31:12):finish?62:48;
     if(now-last>interval){
       const start=performance.now();paint(now);const cost=performance.now()-start;

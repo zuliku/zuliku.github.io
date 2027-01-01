@@ -1,51 +1,8 @@
-/* Daylight, darkroom, and a small animated pixel accent. */
+/* Daylight and darkroom. */
 (() => {
  'use strict';
  const one=s=>document.querySelector(s);
  const calm=matchMedia('(prefers-reduced-motion: reduce)');
- const tau=Math.PI*2;
- let suspended=false;
- const profiles=[
-   [0,0x2a,0x1c,0x3e,0x7f,0x3e,0x1c,0x2a,0],
-   [0x00,0x00,0x42,0x42,0x00,0x00,0x41,0x22,0x1c],
-   [0x08,0x1c,0x3e,0x08,0x2a,0x49,0x2a,0x1c,8],
-   [0x7f,0x41,0x5d,0x41,0x7f,0x49,0x7f,0x22,0x41],
-   [8,0x49,0x2a,0x1c,0x7f,0x1c,0x2a,0x49,8],
-   [0,0x22,0x55,0x41,0x41,0x22,0x14,8,0]
- ];
- const colors=['#07c0cf','#2763fb','#35a46e','#9984fd','#fa505e','#ff5637'];
- function readout(){
-  const screen=one('#blink');
-  if(!screen?.getContext)return ()=>{};
-  const g=screen.getContext('2d');
-  if(!g)return ()=>{};
-  let mode=1,timer=0;
-  function draw(id,blink=false){
-   g.clearRect(0,0,150,150);
-   g.fillStyle=id===1&&document.documentElement.dataset.light==='off'?'#80b2ff':colors[id]||colors[0];
-   const pattern=profiles[id];
-   for(let y=0;y<9;y++)for(let x=0;x<7;x++){
-    let bit=pattern[y]&(1<<x);
-    if(blink&&y===2)bit=0;
-    if(blink&&y===3)bit=1<<x&0x63;
-    if(!bit)continue;
-    g.beginPath();g.arc(18+x*19,9+y*16.5,7.35,0,tau);g.fill();
-   }
-  }
-  function flash(id){
-    clearTimeout(timer);mode=id;draw(id);
-    if(!calm.matches&&!suspended){
-      screen.animate?.([{transform:'scale(.72) rotate(-20deg)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:405,easing:'cubic-bezier(.22,.7,.2,1)'});
-      timer=setTimeout(()=>{mode=1;draw(1)},2100);
-    }
-  }
-  window.addEventListener('daylight',()=>draw(mode));
-  screen.addEventListener('pointerenter',()=>{if(!suspended&&!calm.matches)flash(5)});
-  function blink(){if(!suspended&&!document.hidden&&!calm.matches&&mode===1){draw(1,true);setTimeout(()=>draw(mode),165)}}
-  setInterval(blink,4600);
-  draw(1);
-  return id=>{if(id==null){mode=1;draw(mode);return}flash(id)};
- }
  function switchLight(meter){
   const button=one('#light'),root=document.documentElement;
   function apply(isDark){
@@ -78,14 +35,7 @@
     apply(dark);pulse(event);
   };
  }
- window.startStudio=(meter,canDraw=true)=>{
-   switchLight(meter);
-   if(!canDraw)return;
-   const flash=readout();
-   let first=true;
-   return {show(i){if(first){first=false;return}if(!suspended&&!calm.matches)flash(i)},
-     suspend(on){if(on===suspended)return;suspended=on;if(on)flash(null)}};
- };
+ window.startStudio=meter=>switchLight(meter);
 })();
 
 /* A quiet index appears only after the landing header has left the screen. */

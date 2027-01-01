@@ -12,33 +12,32 @@
 <meta property="og:title" content="叶铭伟的 AI 作品集 · zuliku">
 <meta property="og:description" content="走进《潜影》的回湾码头，接住颜文字打来的最后一球，或给想念的人写一张手写纸笺。">
 <meta property="og:url" content="https://zuliku.github.io/">
-<meta property="og:image" content="https://zuliku.github.io/assets/portfolio-share.jpg?v=prism35">
-<meta property="og:image:alt" content="叶铭伟的 AI 作品集与抽象交叠粒子流场">
+<meta property="og:image" content="https://zuliku.github.io/assets/portfolio-share.jpg?v=type36">
+<meta property="og:image:alt" content="叶铭伟 / zuliku 的编辑式作品集">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://zuliku.github.io/assets/portfolio-share.jpg?v=prism35">
+<meta name="twitter:image" content="https://zuliku.github.io/assets/portfolio-share.jpg?v=type36">
 <link rel="preload" as="image" href="assets/signature.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/identity-32.png?v=flow2">
 <link rel="icon" type="image/svg+xml" sizes="any" href="tide.svg?v=flow2">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/identity-180.png?v=flow2">
-<link rel="preload" as="script" href="tide.js?v=orbit21">
 <link rel="preload" as="font" href="fonts/manrope.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/editorial-name.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/editorial-alias.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=matrix5">
 <script>try{if(localStorage.getItem('zuliku-light')==='off')document.documentElement.dataset.light='off'}catch{}</script>
-<link rel="stylesheet" href="studio.css?v=prism35">
+<link rel="stylesheet" href="studio.css?v=type36">
 <link rel="stylesheet" href="archive.css?v=screen30">
-<script src="matrix.js?v=prism35" defer></script>
-<script src="studio.js?v=quiet34" defer></script>
-<script src="harbor/harbor.js?v=matrix5" defer></script>
-<script src="tide.js?v=orbit21" defer></script>
-<script src="creation.js?v=prism35" defer></script>
+<link rel="stylesheet" href="hero.css?v=type36">
+<script src="matrix.js?v=type36" defer></script>
+<script src="studio.js?v=type36" defer></script>
+<script src="shore.js?v=type36" defer></script>
 <script src="works.js?v=matrix5" defer></script>
-<script src="gallery.js?v=prism35" defer></script>
+<script src="gallery.js?v=type36" defer></script>
 <noscript><style>
- #light,#showReel,.selector,#wave,#echo,#meter,#blink,#shore,#outro,#filters,.modes,#collection,#art .loadingArt{display:none!important}
- #art .sceneless{width:100%;height:auto;border-radius:20px;object-fit:cover}
+ #light,#showReel,#meter,#shore,#outro,#filters,.modes,#collection{display:none!important}
  .plainWorks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5vw;list-style:none;margin:2rem auto 0;padding:0}
  .plainWorks li{border-top:1px solid var(--plate)}.plainWorks a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;font-weight:600}.plainWorks small{font-size:12px;color:var(--soft);font-weight:450;white-space:nowrap}
  @media(max-width:720px){.plainWorks{grid-template-columns:1fr}}
@@ -79,29 +78,14 @@
  </header>
  <div class="landing">
   <div class="story">
-   <h1><span class="welcome">你好，我是</span><span class="name">叶铭伟<span class="pixelMark" aria-hidden="true"><canvas id="blink" width="150" height="150"></canvas></span></span></h1>
-   <p>用 AI Agent 创作游戏、影像与交互。</p>
-   <div class="heroActions"><a class="pill dark" href="#work"><svg class="icon"><use href="#grid"/></svg>查看作品</a><button id="showReel" aria-haspopup="dialog"><span class="teaser"><svg class="icon"><use href="#play"/></svg></span>集锦</button></div>
-  </div>
-  <div id="exhibit" role="region" aria-label="互动点阵">
-   <div id="art">
-    <canvas id="harbor" width="960" height="540" aria-hidden="true"></canvas>
-    <canvas id="wave" width="760" height="580" role="button" tabindex="0" aria-label="流场，光点随风起伏。移动指针推动光点，轻触激起涟漪，方向键切换画面"></canvas>
-    <canvas id="echo" aria-hidden="true" hidden></canvas>
-    <a id="toHarbor" href="#/work/latent" hidden>进入回湾<svg class="icon"><use href="#arrow"/></svg></a>
-    <span class="loadingArt" role="status" hidden>载入回湾</span>
-    <noscript><a href="#work"><img class="sceneless" src="assets/flow-still.webp?v=prism35" alt="悬浮粒子流场，浏览作品"></a></noscript>
+   <p class="heroKicker">你好，我是</p>
+   <div class="typeComposition">
+    <h1 class="heroName" aria-label="叶铭伟"><span aria-hidden="true">叶</span><span aria-hidden="true">铭</span><span aria-hidden="true">伟</span></h1>
+    <p class="heroAlias" lang="en">zuliku</p>
    </div>
-   <div class="selector">
-    <div class="plates" role="group" aria-label="切换点阵画面">
-     <button aria-pressed="true" aria-label="流场" data-scene="creation" title="流场"><svg class="icon" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8c4-5 7-5 11 0s7 5 11 0M3 14c4-5 7-5 11 0s7 5 11 0M3 20c4-5 7-5 11 0s7 5 11 0"/></g></svg><span>流场</span></button>
-     <button aria-pressed="false" aria-label="环结" data-scene="orbit" title="环结"><svg class="icon" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="5.7" ry="12" transform="rotate(45 14 14)"/><ellipse cx="14" cy="14" rx="5.7" ry="12" transform="rotate(-45 14 14)"/></svg><span>环结</span></button>
-     <button aria-pressed="false" aria-label="回湾" data-scene="coast" title="回湾"><svg class="icon" viewBox="0 0 28 28"><path d="M3 18H25l-4 5H7Z M14 15V3L4 15h10Zm4 0V7l6 8h-6Z" stroke-linejoin="round"/></svg><span>回湾</span></button>
-    </div>
-    <button id="still" title="暂停点阵动画" aria-label="暂停点阵动画" aria-pressed="false">
-     <svg class="icon pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>
-     <svg class="icon resume"><use href="#play"/></svg>
-    </button>
+   <div class="heroFoot">
+    <p class="heroDescription">用 AI Agent 创作游戏、影像与交互。</p>
+    <div class="heroActions"><a class="pill dark" href="#work"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg>查看作品</a><button id="showReel" aria-haspopup="dialog"><span class="teaser" aria-hidden="true"><svg class="icon"><use href="#play"/></svg></span>集锦</button></div>
    </div>
   </div>
  </div>

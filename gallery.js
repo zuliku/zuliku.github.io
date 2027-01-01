@@ -26,211 +26,24 @@ if(tiles&&!reduce.matches){
  for(const el of all('.indexhead,#filters,#about .bio,#about .aboutIdentity'))tiles.observe(el);
 }
 
-/* The three works share a single live surface. During a change, only a coarse
-   colour sample of each frame travels across the intervening space. */
+/* The homepage is now typography-led. Only the quiet page lattice and
+   scroll-bound transition remain; no foreground animation is instantiated. */
 const canDraw=(()=>{try{return !!document.createElement('canvas').getContext('2d')}catch{return false}})();
-let meter,studio,undersea,exhibit,shoreline;
-let paused=false;
+let meter,undersea,shoreline;
 function wake(){
  const frozen=detail.open||reel.open||document.hidden;
- meter?.suspend(frozen||paused);
- undersea?.suspend(frozen||paused);
- exhibit?.suspend(frozen||paused);
- studio?.suspend(frozen||paused);
- shoreline?.suspend(frozen||paused);
-}
-function fallback(){
- document.body.classList.add('hiddenEffects');
- if(!$('#art .sceneless'))$('#art').insertAdjacentHTML('beforeend','<a href="#work"><img class="sceneless" src="assets/flow-still.webp?v=prism35" alt="悬浮粒子流场，浏览作品"></a>');
-}
-function pointStudy(){
- const canvas=$('#wave'),echo=$('#echo'),surface=$('#art'),port=$('#harbor');
- const controls=all('[data-scene]'),status=$('.loadingArt'),shortcut=$('#toHarbor');
- const context=echo.getContext('2d'),names=controls.map(b=>b.dataset.scene);
- let active=-1,selected=0,version=0,renderer=null,portControl=null,loaded=false;
- let visible=true,held=false,request=0,animation=0,time=1.5,old=0,cost=0;
- let width=0,height=0,px=-1000,py=-1000,touchUntil=0,drag=null,stillUntil=0;
- const dark=()=>document.documentElement.dataset.light==='off';
- const playing=()=>!held&&!document.hidden&&visible&&!reduce.matches;
- const inactive=()=>{if(px>=0)stillUntil=Math.max(stillUntil,performance.now()+550);px=py=-1000;touchUntil=0};
- function draw(){
-   if(renderer&&width&&height)renderer.draw(time,px,py,dark());
- }
- function tick(now){
-   request=0;if(!playing())return;
-   if(now>touchUntil&&touchUntil)inactive();
-   const lively=px>=0||now<stillUntil||time<2.25;
-   const interval=cost>25?48:cost>13?31:lively&&!animation?15:31;
-   if(!old||now-old>=interval){
-     const start=performance.now();
-     if(old)time+=Math.min(.075,(now-old)*.001);
-     old=now;draw();cost=cost*.935+(performance.now()-start)*.065;
-   }
-   request=requestAnimationFrame(tick);
- }
- function sync(){
-   if(request)cancelAnimationFrame(request);
-   request=0;old=0;
-   if(portControl&&active===2){
-     portControl.setMotion(playing());
-     if(visible)portControl.start();else portControl.stop();
-   }else portControl?.stop();
-   if(!playing()){inactive();finish();if(visible)draw();return}
-   request=requestAnimationFrame(tick);
- }
- function resize(){
-   const w=surface.clientWidth,h=surface.clientHeight;
-   if(!w||!h)return;
-   const ratio=Math.min(devicePixelRatio||1,w>640?1.6:2,Math.sqrt(976000/(w*h)));
-   const x=Math.max(1,Math.round(ratio*w)),y=Math.max(1,Math.round(ratio*h));
-   if(x===width&&y===height)return;
-   width=x;height=y;finish();inactive();
-   if(renderer){renderer.resize(width,height);draw()}
- }
- function finish(){
-   cancelAnimationFrame(animation);animation=0;echo.hidden=true;
-   canvas.style.opacity='';
- }
- function capture(){
-   const mini=document.createElement('canvas'),w=mini.width=Math.min(128,Math.round(width/4)),h=mini.height=Math.max(2,Math.round(w*height/width));
-   const g=mini.getContext('2d',{willReadFrequently:true});
-   g.drawImage(canvas,0,0,w,h);
-   let a=g.getImageData(0,0,w,h).data;
-   const clouds=Array.from({length:64},()=>[]);
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-     const k=4*(x+y*w);if(a[k+3]<15)continue;
-     const i=(a[k]>>6)*16+(a[k+1]>>6)*4+(a[k+2]>>6);
-     const xx=(x+.5)*width/w,yy=(y+.5)*height/h;
-     clouds[i].push([xx,yy,(((k*1337)%331)/331)*.32+x/w*.29,a[k+3]/255]);
-   }
-   return clouds;
- }
- function scatter(start,end){
-   const dot=width/128;
-   echo.width=width;echo.height=height;echo.hidden=false;
-   const began=performance.now();
-   const colors=start.map((_,i)=>'rgb('+[i>>4,(i>>2)%4,i%4].map(n=>n*66+23).join(',')+')');
-   function run(now){
-     const p=Math.min(1,Math.max(0,(now-began)/830));
-     if(p>=1||!playing()){finish();return}
-     canvas.style.opacity=String(Math.max(0,Math.min(1,(p-.51)/.47)));
-     context.clearRect(0,0,width,height);
-     const amount=Math.sin(Math.PI*p);
-     context.globalAlpha=.92*(1-p*p*p);
-     for(let i=0;i<colors.length;i++){
-       context.fillStyle=colors[i];context.beginPath();
-       const a=start[i],b=end[i];
-       for(let k=0;k<Math.max(a.length,b.length);k++){
-        const left=a[k],right=b[k],o=left||right,e=right||left;
-        const f=Math.max(0,Math.min(1,p*1.57-o[2]*.89));
-        const s=f*f*(3-2*f),jet=(o[2]-.28)*amount;
-        const x=o[0]+(e[0]-o[0])*s+width*jet*.28;
-        const y=o[1]+(e[1]-o[1])*s-height*jet*(x/width-.32);
-        const alpha=left&&right?1:left?1-s:s;
-        const r=dot*(.24+.42*(o[3]+s*(e[3]-o[3])))*alpha*(1-.47*amount);
-        if(r<.26)continue;
-        context.moveTo(x+r,y);context.arc(x,y,r,0,Math.PI*2);
-       }
-       context.fill();
-     }
-     animation=requestAnimationFrame(run);
-   }
-   run(began);
- }
- function locate(e){
-   if(!playing())return;
-   const r=canvas.getBoundingClientRect();
-   px=(e.clientX-r.left)*width/r.width;py=(e.clientY-r.top)*height/r.height;
-   if(e.pointerType==='touch')touchUntil=performance.now()+420;
- }
- function burst(x=width*.5,y=height*.5){
-   if(!playing())return;
-   renderer?.burst?.(time,x,y);stillUntil=Math.max(stillUntil,performance.now()+1500);
- }
- function mark(i){
-   selected=i;
-   controls.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(k===i)));
- }
- async function choose(i){
-   const ticket=++version;mark(i);status.hidden=true;
-   if(active===i){burst();return}
-   if(i===2&&!loaded){
-     status.textContent='载入回湾';status.hidden=false;
-     try{
-       if(!portControl)portControl=window.initHarbor(port);
-       loaded=!!(await portControl.ready);
-     }catch{loaded=false}
-     if(ticket!==version)return;
-     if(!loaded){
-       portControl?.destroy();portControl=null;
-       status.textContent='港口加载失败，轻点帆船重试';mark(active);
-       setTimeout(()=>{if(ticket===version)status.hidden=true},3200);return;
-     }
-   }
-   status.hidden=true;
-   const name=names[i],oldFrame=active>=0&&width&&playing()?capture():null;
-   finish();inactive();
-   renderer=window[name](canvas,port);active=i;cost=0;
-   hero.dataset.scene=name;meter?.recolor(i);studio?.show([1,4,2][i]);
-   shortcut.hidden=i!==2;
-   canvas.setAttribute('aria-label',controls[i].textContent+'，移动指针或轻触互动，方向键切换画面');
-   if(width)renderer.resize(width,height);
-   sync();draw();
-   if(oldFrame&&playing())scatter(oldFrame,capture());
- }
- function advance(dir){choose((selected+dir+names.length)%names.length)}
- controls.forEach((b,i)=>{
-   b.onclick=()=>choose(i);
-   b.onkeydown=e=>{
-     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-     e.preventDefault();advance(e.key==='ArrowRight'?1:-1);controls[selected].focus({preventScroll:true});
-   };
- });
- canvas.onkeydown=e=>{
-   if(!['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))return;
-   e.preventDefault();
-   if(e.key==='ArrowLeft'||e.key==='ArrowRight')advance(e.key==='ArrowRight'?1:-1);
-   else if(playing()){burst();meter?.pulse()}else advance(1);
- };
- canvas.onpointerdown=e=>{
-   if(e.isPrimary===false||e.button!==0)return;
-   drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture?.(e.pointerId);
-   locate(e);burst(px,py);
- };
- canvas.onpointermove=locate;
- canvas.onpointerleave=inactive;
- canvas.onpointercancel=()=>{drag=null;inactive()};
- canvas.onpointerup=e=>{
-   if(!drag||e.pointerId!==drag.id)return;
-   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
-   if(Math.abs(dx)>Math.max(45,surface.clientWidth*.13)&&Math.abs(dx)>1.45*Math.abs(dy))advance(dx>0?-1:1);
-   if(e.pointerType==='touch')touchUntil=performance.now()+330;
- };
- window.addEventListener('blur',inactive);
- window.addEventListener('daylight',()=>{undersea?.refresh();draw()});
- shortcut.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();visit('latent')}};
- reduce.addEventListener?.('change',sync);
- if('ResizeObserver' in window)new ResizeObserver(resize).observe(surface);
- else window.addEventListener('resize',resize);
- if('IntersectionObserver' in window)new IntersectionObserver(list=>{visible=list.at(-1).isIntersecting;sync()}).observe(surface);
- resize();choose(0).catch(fallback);
- return {suspend(on){held=on;sync()}};
+ meter?.suspend(frozen);
+ undersea?.suspend(frozen);
+ shoreline?.suspend(frozen);
 }
 if(canDraw){
  meter=window.createMeter?.(hero,$('#meter'));
  undersea=window.createMeter?.($('#about'),$('#outro'),true);
  shoreline=window.drawShore?.($('#shore'));
-}
-studio=window.startStudio?.(meter,canDraw);
-if(canDraw&&window.creation){try{exhibit=pointStudy()}catch{fallback()}}else fallback();
-const still=$('#still');
-still.onclick=()=>{
- paused=!paused;
- still.setAttribute('aria-pressed',String(paused));still.title=paused?'继续点阵动画':'暂停点阵动画';still.setAttribute('aria-label',still.title);
- document.body.classList.toggle('paused',paused);wake();
-};
-const motionPreference=()=>{still.hidden=reduce.matches;wake()};
-motionPreference();reduce.addEventListener?.('change',motionPreference);
+}else document.body.classList.add('hiddenEffects');
+window.startStudio?.(meter);
+window.addEventListener('daylight',()=>undersea?.refresh());
+reduce.addEventListener?.('change',wake);
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('pageshow',wake);
 
@@ -598,15 +411,15 @@ function cardFor(p,index=0,count=projects.length){
  link.onclick=e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();visit(p.id,'',link)};
  let intent=0,frame=0,dx=0,dy=0;
  link.onpointerenter=e=>{
-   if(e.pointerType==='touch'||!fine.matches||reduce.matches||paused||!p.video||p.tall||view!=='gallery')return;
-   clearTimeout(intent);intent=setTimeout(()=>{if(link.isConnected&&link.matches(':hover')&&!reel.open&&!paused&&!document.hidden)preview(link,p)},240);
+   if(e.pointerType==='touch'||!fine.matches||reduce.matches||!p.video||p.tall||view!=='gallery')return;
+   clearTimeout(intent);intent=setTimeout(()=>{if(link.isConnected&&link.matches(':hover')&&!reel.open&&!document.hidden)preview(link,p)},240);
  };
  function rest(){clearTimeout(intent);if(frame)cancelAnimationFrame(frame);frame=0;link.style.removeProperty('--xt');link.style.removeProperty('--yt');clearClip(link)}
  link.onpointerleave=rest;
  // Only the layered print reacts to pointer position; regular posters need no per-move layout work.
  if(p.id==='photo'){
    link.onpointermove=e=>{
-     if(e.pointerType==='touch'||!fine.matches||reduce.matches||paused||view!=='gallery')return;
+     if(e.pointerType==='touch'||!fine.matches||reduce.matches||view!=='gallery')return;
      dx=e.clientX;dy=e.clientY;if(frame)return;
      frame=requestAnimationFrame(()=>{frame=0;if(!link.isConnected)return;
        const box=link.querySelector('.poster').getBoundingClientRect();
@@ -642,7 +455,7 @@ function trackFlight(el,frames,duration,delay=0){
 }
 function rearrange(name=filter,layout=view){
  if(name===filter&&layout===view)return;
- const moving=!reduce.matches&&!paused&&!document.hidden&&typeof grid.animate==='function';
+ const moving=!reduce.matches&&!document.hidden&&typeof grid.animate==='function';
  const oldView=view,before=new Map(),near=r=>r.width>0&&r.height>0&&r.bottom>-48&&r.top<innerHeight+48;
  if(moving)for(const slot of grid.children){const r=slot.getBoundingClientRect();if(near(r))before.set(slot,r)}
  stopFlights();filter=name;view=layout;clearClip(grid);showGroup(moving);
