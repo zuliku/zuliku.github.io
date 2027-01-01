@@ -41,7 +41,7 @@ function wake(){
 }
 function fallback(){
  document.body.classList.add('hiddenEffects');
- if(!$('#art .sceneless'))$('#art').insertAdjacentHTML('beforeend','<a href="#/work/latent"><img class="sceneless" src="assets/latent-harbor.png" alt="走进潜影里的回湾"></a>');
+ if(!$('#art .sceneless'))$('#art').insertAdjacentHTML('beforeend','<a href="#work"><img class="sceneless" src="assets/flow-still.webp" alt="悬浮粒子流场，浏览作品"></a>');
 }
 function pointStudy(){
  const canvas=$('#wave'),echo=$('#echo'),surface=$('#art'),port=$('#harbor');

@@ -2,11 +2,11 @@
 
 [打开作品集](https://zuliku.github.io/)　·　[播放集锦](https://zuliku.github.io/#/reel)　·　[直接试玩 Nova Strike](https://zuliku.github.io/play/nova/)　·　[进入拾光之谷](https://zuliku.github.io/play/valley/)　·　[摄影札记](https://zuliku-photo.ymw20060723.chatgpt.site)
 
-[![叶铭伟的 AI 作品集，蓝色 Z 创作矩阵](assets/portfolio-share.jpg)](https://zuliku.github.io/)
+[![叶铭伟的 AI 作品集，悬浮粒子流场](assets/portfolio-share.jpg)](https://zuliku.github.io/)
 
 我叫叶铭伟，在江西农业大学读农林经济管理。我喜欢拍照、琢磨镜头，也用 AI Agent 做游戏、短片和日常工具。这里收录了其中 11 件作品。
 
-首页的三幅互动点阵以创作矩阵为起点。指针靠近时，像素自然避让、回弹；轻触产生涟漪。左右滑动、切换图标，或聚焦画面后按方向键，可以在「矩阵」「环结」和「回湾」之间切换。页面底部还可以涂鸦、保存自己的点阵图。
+首页的互动点阵从一片悬浮的粒子流场开始。风浪持续改变它的曲面，指针推动局部涡流，轻触产生涟漪。左右滑动、切换图标，或聚焦画面后按方向键，可以在「流场」「环结」和「回湾」之间切换。页面底部还可以涂鸦、保存自己的点阵图。
 
 「回湾」来自《潜影》1966 年的晴昼场景，用 22 张原始图层和精灵图重现渡船、火车、灯塔、海鸥和人物的动作。从首页播放[约 29 秒的静音集锦](assets/showreel.mp4)，点片名就可以直接进入镜头里的作品。地理镜头见[影像与地形数据署名](assets/bering-credits.md)。
 

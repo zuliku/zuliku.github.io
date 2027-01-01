@@ -459,6 +459,7 @@ header{padding-top:clamp(23px,2.1vw,43px);mix-blend-mode:normal;isolation:auto}
 #toHarbor .icon{width:18px;height:18px;transition:transform .4s var(--curve)}
 #toHarbor:hover .icon{transform:translateX(4px)}
 .sceneless{object-fit:contain;border-radius:var(--round)}
+html[data-light=off] img.sceneless{content:url(assets/flow-still-dark.webp)}
 .hiddenEffects #wave,.hiddenEffects .selector{display:none!important}
 .selector,.plates,.selector button{display:flex;align-items:center;justify-content:center}
 .selector{position:relative;width:max-content;max-width:100%;margin:clamp(0px,.8vw,28px) auto 0;gap:13px;--button:clamp(44px,3.36vw,57px)}

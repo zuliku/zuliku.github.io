@@ -1,145 +1,151 @@
-/* Creation field. Original geometry, deterministic lattice, shared gallery clock. */
+/* Drift field: a living, depth-lit particle textile. No silhouette or raster texture. */
 (() => {
  'use strict';
- const {sin,cos,sqrt,hypot,PI,min,max,round,exp}=Math;
- const clamp=(v,a=0,b=1)=>max(a,min(b,v));
- const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
- const palette=(dark,i)=> {
-   const t=i/47;
-   const a=dark?[62,101,211]:[27,60,168],b=dark?[149,224,255]:[38,175,236];
-   return 'rgb('+a.map((v,k)=>round(v+(b[k]-v)*t)).join(',')+')';
- };
+ const {sin,cos,sqrt,hypot,exp,min,max,round,abs,PI}=Math;
+ const clamp=(n,a=0,b=1)=>max(a,min(b,n));
+ const ease=n=>{n=clamp(n);return n*n*(3-2*n)};
+ const damp=(dt,rate)=>1-exp(-dt*rate);
  const seed=(i,j,k=0)=>((i*1277+j*619+k*2831+i*j*31)%997+997)%997/997;
- // Three strokes, aligned to the lattice rather than rendered with a font.
- function letter(x,y){
-   const u=x/1.08,v=y/.80;
-   if(Math.abs(u)>1||Math.abs(v)>1)return false;
-   const bar=Math.abs(v)>.73;
-   const diagonal=Math.abs(u+v*.94)<.205;
-   return bar||diagonal;
- }
+ const colors=(dark)=>{
+   // Ink / periwinkle / opaline water, with matching density on both themes.
+   const stops=dark?[[42,65,135],[104,110,222],[118,211,236],[224,251,244]]:[[40,57,131],[80,64,173],[23,127,166],[24,148,139]];
+   return Array.from({length:64},(_,i)=>{
+     const t=i/63*3,k=min(2,Math.floor(t)),a=stops[k],b=stops[k+1],u=t-k;
+     return 'rgb('+a.map((n,j)=>round(n+(b[j]-n)*u)).join(',')+')';
+   });
+ };
  window.creation=function(canvas){
    const g=canvas.getContext('2d',{alpha:true});
-   if(!g)throw new Error('Canvas unavailable');
+   if(!g)throw Error('Canvas unavailable');
    const calm=window.matchMedia?.('(prefers-reduced-motion: reduce)');
-   let W=0,H=0,S=1,pts=[],frame=[],last=0,yaw=0,pitch=0,pointer={x:0,y:0,power:0,vx:0,vy:0,on:false},waves=[],colors=[],isDark=null;
+   let W=0,H=0,S=1,points=[],last=null,yaw=0,pitch=0,ink=[],theme=null,waves=[];
+   let pointer={x:0,y:0,vx:0,vy:0,power:0,on:false};
    function resize(w,h){
-     W=canvas.width=w;H=canvas.height=h;S=min(w/3.39,h/2.88);
-     pts=[];frame=[];waves=[];last=0;pointer={x:0,y:0,power:0,vx:0,vy:0,on:false};
-     const logical=canvas.clientWidth||w,cols=logical<450?31:39,rows=logical<450?25:31;
-     const step=2.70/(cols-1),vstep=2.16/(rows-1);
+     W=canvas.width=w;H=canvas.height=h;S=min(w/4.58,h/3.65);
+     points=[];waves=[];last=null;
+     pointer={x:0,y:0,vx:0,vy:0,power:0,on:false};
+     const small=(canvas.clientWidth||w)<450,cols=small?37:51,rows=small?29:37;
+     // Two interleaved, differently illuminated fabrics; the lower one is
+     // deliberately less dense so that overlapping folds never become opaque.
      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-       const x=(i-(cols-1)/2)*step,y=(j-(rows-1)/2)*vstep;
-       const p=seed(i,j),edge=max(Math.abs(x)/1.35,Math.abs(y)/1.08);
-       // Quiet surrounding field, open at its corners.
-       if(edge>.95&&p<.38)continue;
-       pts.push({x,y,z:-.16,k:0,p,dx:0,dy:0,vx:0,vy:0});
-       if(letter(x,y)){
-         for(let k=1;k<=3;k++)pts.push({x,y,z:-.16+k*.17,k,p:seed(i,j,k),dx:0,dy:0,vx:0,vy:0});
+       const u=i/(cols-1)*2-1,v=j/(rows-1)*2-1,r=seed(i,j);
+       points.push({u,v,r,layer:0,dx:0,dy:0,h:0,vx:0,vy:0,vh:0});
+       if(i<cols-1&&j<rows-1&&((i+j)%3===0)){
+         points.push({u:u+1/(cols-1),v:v+1/(rows-1),r:seed(i,j,1),layer:1,dx:0,dy:0,h:0,vx:0,vy:0,vh:0});
        }
      }
-     for(const p of pts)frame.push({p,x:0,y:0,z:0,r:0,light:0,alpha:0});
    }
    function burst(t,x,y){
      if(!W||!H||calm?.matches||!Number.isFinite(x+y+t))return;
      waves.push({t,x,y});
-     if(waves.length>5)waves.shift();
+     if(waves.length>4)waves.shift();
    }
    function draw(t,mx,my,dark){
-     if(!W||!H)return;
-     const staticView=!!calm?.matches;
-     if(staticView){
-       t=1.5;mx=my=-1000;waves=[];pointer.power=pointer.vx=pointer.vy=0;pointer.on=false;
-       for(const p of pts)p.dx=p.dy=p.vx=p.vy=0;
+     if(!W||!H||!Number.isFinite(t))return;
+     const still=!!calm?.matches;
+     if(still){
+       t=1.5;mx=my=-1000;waves.length=0;
+       pointer.power=pointer.vx=pointer.vy=0;pointer.on=false;
+       for(const p of points)p.dx=p.dy=p.h=p.vx=p.vy=p.vh=0;
      }
-     const elapsed=last&&!staticView?t-last:0,dt=clamp(elapsed,0,.085);last=t;
-     const step=dt?clamp(dt*60,.1,2.5):0;
-     // Clamp absent pointers, use a damped local response instead of hard jumps.
-     const live=mx>=0&&my>=0&&mx<W&&my<H;
-     const target=live?1:0,blend=1-exp(-dt*8.3);
-     pointer.power+=(target-pointer.power)*blend;
+     const dt=last===null||still?0:clamp(t-last,0,.075);
+     const initial=last===null||still||t<last;last=t;
+     const step=dt*60;
+     const live=Number.isFinite(mx+my)&&mx>=0&&my>=0&&mx<W&&my<H;
+     pointer.power+=((live?1:0)-pointer.power)*damp(dt,8);
      if(live){
        if(!pointer.on){pointer.x=mx;pointer.y=my;pointer.vx=pointer.vy=0}
-       const px=pointer.x,py=pointer.y;
-       pointer.x+=(mx-pointer.x)*(1-exp(-dt*14));pointer.y+=(my-pointer.y)*(1-exp(-dt*14));
-       if(dt){const velocity=1-exp(-dt*9);pointer.vx+=(clamp((pointer.x-px)/dt,-S*.95,S*.95)-pointer.vx)*velocity;pointer.vy+=(clamp((pointer.y-py)/dt,-S*.95,S*.95)-pointer.vy)*velocity}
-     }else{pointer.vx*=exp(-dt*7);pointer.vy*=exp(-dt*7)}
+       const x=pointer.x,y=pointer.y;
+       pointer.x+=(mx-x)*damp(dt,16);pointer.y+=(my-y)*damp(dt,16);
+       if(dt){
+         const k=damp(dt,9),limit=S*3.4;
+         pointer.vx+=(clamp((pointer.x-x)/dt,-limit,limit)-pointer.vx)*k;
+         pointer.vy+=(clamp((pointer.y-y)/dt,-limit,limit)-pointer.vy)*k;
+       }
+     }else{pointer.vx*=exp(-dt*6);pointer.vy*=exp(-dt*6)}
      pointer.on=live;
-     const gy=.34+sin(t*.36)*.14+(live?(mx/W-.5)*.14:0);
-     const gx=-.34+cos(t*.31)*.072+(live?(my/H-.5)*.11:0);
-     yaw+= (gy-yaw)*(1-exp(-dt*3.8));
-     pitch+=(gx-pitch)*(1-exp(-dt*3.8));
-     if(!elapsed){yaw=gy;pitch=gx}
-     if(isDark!==dark){isDark=dark;colors=Array.from({length:48},(_,i)=>palette(dark,i))}
-     const cy=cos(yaw),sy=sin(yaw),cx=cos(pitch),sx=sin(pitch);
-     const reach=clamp(W*.13,28,S*.58),reachSq=reach*reach;
-     const glint=t*.82,centerX=W*.50,centerY=H*.50;
-     waves=waves.filter(w=>t-w.t<1.45&&t>=w.t);
+     // Small camera drift accompanies the textile; pitch reveals the near and far folds.
+     const wantYaw=.24+.11*sin(t*.24)+(live?(mx/W-.5)*.14:0);
+     const wantPitch=.65+.07*cos(t*.21)+(live?(my/H-.5)*.10:0);
+     if(initial){yaw=wantYaw;pitch=wantPitch}
+     else{yaw+=(wantYaw-yaw)*damp(dt,3.1);pitch+=(wantPitch-pitch)*damp(dt,3.1)}
+     const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+     if(theme!==dark){theme=dark;ink=colors(dark)}
+     const reach=S*.70,reach2=reach*reach,xc=W*.48,yc=H*.445,far=5.9;
+     const friction=exp(-.31*step),wind=t*.46;
+     waves=waves.filter(w=>t>=w.t&&t-w.t<1.8);
      g.clearRect(0,0,W,H);
-     for(const f of frame){
-       const p=f.p;
-       const breathing=.026*sin(p.x*3.0+p.y*2.2+t*.85);
-       const lift=p.z+breathing*(p.k?.60:1);
-       const X=p.x*cy+lift*sy,z1=lift*cy-p.x*sy;
-       const Y=p.y*cx-z1*sx,Z=p.y*sx+z1*cx;
-       const persp=4.8/(4.8-Z);
-       const ox=centerX+X*S*persp,oy=centerY+Y*S*persp;
-       let tx=0,ty=0,energy=0;
-       if(pointer.power>.001){
+     for(const p of points){
+       const {u,v,layer,r}=p;
+       // A genuinely time-dependent surface in three dimensions: large
+       // travelling waves, an opposing cross-wave and a slowly twisting fall.
+       const a=2.65*u+1.36*v+wind,b=3.72*v-1.24*u-t*.36,c=4.90*u+2.40*v+t*.29,d=2.5*u-t*.24;
+       const sa=sin(a),sb=sin(b),sc=sin(c),sd=sin(d);
+       const X=1.65*u+.10*sin(2.45*v+1.4*u+t*.22)*(1-u*u);
+       const Z=1.18*v+.12*cos(3.2*u+v-t*.22)*(1-v*v)+layer*.035;
+       let y=.47*sa+.30*sb+.13*sc+.21*v*sd-layer*.29;
+       const du=1.2455*cos(a)-.372*cos(b)+.637*cos(c)+.525*v*cos(d);
+       const dv=.6392*cos(a)+1.116*cos(b)+.312*cos(c)+.21*sd;
+       const nx=-du/1.65,nz=-dv/1.18,normal=1/sqrt(nx*nx+nz*nz+1);
+       const diffuse=clamp((-.48*nx+.77+.35*nz)*normal);
+       const spec=clamp((-.25*nx+.67+.69*nz)*normal);
+       const x=X*cy+Z*sy,z=Z*cy-X*sy;
+       let depth=z*cp+(y+p.h)*sp,persp=far/(far-depth);
+       const ox=xc+x*S*persp,oy=yc+(-y*cp-p.h*cp+z*sp)*S*persp;
+       let tx=0,ty=0,th=0,heat=0;
+       if(pointer.power>.002){
          let dx=ox-pointer.x,dy=oy-pointer.y,d2=dx*dx+dy*dy;
-         if(d2<reachSq){
-           let d=sqrt(d2);if(d<.01){dx=1;dy=0;d=1}
-           const a=ease(1-d/reach)*pointer.power;
-           const force=reach*.50*a;
-           tx+=dx/d*force;ty+=dy/d*force;
-           // Tiny curl keeps neighboring cells from collapsing into a hard ring.
-           tx-=dy/d*reach*.095*a;ty+=dx/d*reach*.095*a;
-           // A very small, damped wake follows fast horizontal or vertical gestures.
-           tx+=pointer.vx*.037*a;ty+=pointer.vy*.037*a;
-           energy+=a*.79;
+         if(d2<reach2){
+           let rr=sqrt(d2);if(rr<.001){dx=1;dy=0;rr=1}
+           const q=ease(1-rr/reach)*pointer.power,k=q/rr;
+           // A gentle curl rather than a hard repulsion ring. Drag velocity
+           // advects the textile, and local uplift modifies actual depth.
+           tx+=(dx*.24-dy*.31)*reach*k+pointer.vx*.072*q;
+           ty+=(dy*.24+dx*.31)*reach*k+pointer.vy*.072*q;
+           th+=(layer?.29:.45)*q;heat+=q*.70;
          }
        }
        for(const w of waves){
-         const age=t-w.t,dx=ox-w.x,dy=oy-w.y,d=hypot(dx,dy),ring=age*S*1.65;
-         const q=1-Math.abs(d-ring)/(S*.23);
-         if(q>0&&d>.01){
-           const a=ease(q)*(1-age/1.45),impulse=S*.095*a;
-           tx+=dx/d*impulse;ty+=dy/d*impulse;energy+=a*.66;
+         const age=t-w.t,dx=ox-w.x,dy=oy-w.y,r0=hypot(dx,dy),ring=age*S*1.7;
+         const q=1-abs(r0-ring)/(S*.32);
+         if(q>0){
+           const k=ease(q)*(1-age/1.8);
+           th+=(layer?.13:.25)*k;
+           if(r0>.01){tx+=dx/r0*S*.075*k;ty+=dy/r0*S*.075*k}
+           heat+=k*.58;
          }
        }
-       // Stable, bounded spring. Time comes from the gallery loop, so pausing
-       // or leaving the screen freezes both travel and ripple progress.
        if(step){
-         const damping=exp(-.24*step);
-         p.vx=(p.vx+(tx-p.dx)*.15*step)*damping;
-         p.vy=(p.vy+(ty-p.dy)*.15*step)*damping;
-         p.dx=clamp(p.dx+p.vx*step,-reach*.85,reach*.85);
-         p.dy=clamp(p.dy+p.vy*step,-reach*.85,reach*.85);
+         p.vx=(p.vx+(tx-p.dx)*.13*step)*friction;
+         p.vy=(p.vy+(ty-p.dy)*.13*step)*friction;
+         p.vh=(p.vh+(th-p.h)*.12*step)*friction;
+         p.dx=clamp(p.dx+p.vx*step,-reach*.7,reach*.7);
+         p.dy=clamp(p.dy+p.vy*step,-reach*.7,reach*.7);
+         p.h=clamp(p.h+p.vh*step,-.19,.72);
        }
-       const sweep=.5+.5*sin(glint+p.x*2.1-p.y*2.6+p.k*.25);
-       const shine=clamp(.28+.45*sweep+.27*energy);
-       f.x=ox+p.dx;f.y=oy+p.dy;f.z=Z;
-       f.r=S*(p.k===3?.0195:p.k===2?.0145:p.k===1?.0105:p.p>.90?.0105:.0068)*persp*(1+.28*energy);
-       f.light=round(clamp(shine+p.k*.035)*47);
-       f.alpha=p.k===0?(.12+.20*sweep+.42*energy):(.12+.21*p.k+.16*sweep+.11*energy);
+       y+=p.h;depth=z*cp+y*sp;persp=far/(far-depth);
+       p.x=xc+x*S*persp+p.dx;p.y=yc+(-y*cp+z*sp)*S*persp+p.dy;p.depth=depth;
+       const edge=1-ease((max(abs(u),abs(v))-.82)/.23)*.77;
+       const near=clamp(.5+depth*.23);
+       const glint=.5+.5*sin(2.1*u-1.8*v+t*.57);
+       const sheen=spec*spec*spec;
+       const shade=clamp(.15+.47*diffuse+.18*near+.12*glint+.11*sheen+.15*heat);
+       p.color=round(shade*63);
+       p.alpha=clamp(edge*(layer?(dark?.13+.25*near:.11+.23*near):(dark?.39+.46*diffuse+.12*near:.38+.39*diffuse+.13*near))+.17*heat);
+       p.radius=S*(layer?.0085:.0125)*persp*(.75+.54*diffuse+.34*near+.34*heat+(r>.97?.12:0));
+       p.radius=max(.45,p.radius);
      }
-     frame.sort((a,b)=>a.z-b.z);
-     for(const f of frame){
-       if(f.x+f.r<0||f.y+f.r<0||f.x-f.r>W||f.y-f.r>H)continue;
-       if(f.p.k===0){
-         g.fillStyle=dark?'#93b9e1':'#7799c2';
-         g.globalAlpha=clamp(f.alpha);
-       }else {
-         g.fillStyle=colors[f.light];
-         g.globalAlpha=clamp(f.alpha);
-       }
-       const r=f.r;
-       // A minuscule border glint on the face of each chip gives the
-       // sculpture texture at desktop resolution; mobile remains crisp.
-       g.fillRect(f.x-r,f.y-r,r*2,r*2);
-       if(f.p.k===3&&r>3.1&&f.light>32){
-         g.globalAlpha=dark?.38:.24;g.fillStyle=dark?'#d6f7ff':'#e5f4ff';
-         g.fillRect(f.x-r,f.y-r,r*2,max(.65,r*.19));
+     points.sort((a,b)=>a.depth-b.depth);
+     for(const p of points){
+       const r=p.radius;
+       if(p.x+r<0||p.y+r<0||p.x-r>W||p.y-r>H)continue;
+       g.fillStyle=ink[p.color];g.globalAlpha=p.alpha;
+       g.beginPath();g.arc(p.x,p.y,r,0,2*PI);g.fill();
+       // A restrained glint on a few close, well-lit grains suggests light
+       // catching each tiny bead instead of indiscriminate full-canvas glow.
+       if(!p.layer&&r>2.6&&p.color>47&&p.r>.76){
+         g.fillStyle=dark?'#d8f8ff':'#fafaff';g.globalAlpha=p.alpha*.49;
+         g.beginPath();g.arc(p.x-r*.24,p.y-r*.26,max(.45,r*.24),0,2*PI);g.fill();
        }
      }
      g.globalAlpha=1;
