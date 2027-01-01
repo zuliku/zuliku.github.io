@@ -1,4 +1,4 @@
-/* A regular field braided by two currents. Displaced cells claim nearby half-grid slots. */
+/* A prismatic interference lattice: depth, curved micro-filaments and crystalline nodes. */
 (() => {
  'use strict';
  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
@@ -12,18 +12,25 @@
   if(!ctx)return;
   const mouse={x:0,y:0,on:false,touch:0},trail=[],pulses=[];
   const cursor={x:0,y:0,vx:0,vy:0,power:0,on:false};
-  const spots=[],pools=Array.from({length:64},()=>[]),order=[0,-1,1];
-  let raster,packed,rgb=new Uint32Array(64),opacity=new Float32Array(64);
+  const spots=[],pools=Array.from({length:192},()=>[]),order=[0,-1,1];
+  const stampCache=new Map();
+  let raster,packed,rgb=new Uint32Array(192),opacity=new Float32Array(192);
   let width=0,height=0,gap=12,cols=0,rows=0,pixel=1,originX=0,originY=0;
   let counter=0,running=false,moving=0,request=0,last=0,target=0,tint=schemes[0].slice(),signal,renderCost=0;
   let isDark,occupied,hashStride,center,detached=false;
   function palette(){
     isDark=finish||document.documentElement.dataset.light==='off';
-    const start=isDark?[120,148,190]:[99,124,157];
-    signal=Array.from({length:64},(_,k)=>{
-      const a=k/63,amt=smooth((a-.14)/.5);
-      const channel=start.map((c,j)=>Math.round(clamp(c+(tint[j]+(isDark?9:0)-c)*amt,0,255)));
-      const alpha=clamp(.038+a*(isDark?.67:.60));
+    const start=isDark?[115,146,189]:[94,121,155];
+    // Three related colour channels, mixed with the selected scene colour.
+    // The secondary lights are deliberately more mineral than neon.
+    const warm=smooth((tint[0]-tint[2]+25)/140);
+    const accent1=[65+149*warm,181-18*warm,179-72*warm];
+    const accent2=[145+51*warm,127+22*warm,208-46*warm];
+    const lanes=[tint,tint.map((v,i)=>v*.43+accent1[i]*.57),tint.map((v,i)=>v*.48+accent2[i]*.52)];
+    signal=Array.from({length:192},(_,k)=>{
+      const a=(k%64)/63,amt=smooth((a-.08)/.52),lane=lanes[Math.floor(k/64)];
+      const channel=start.map((c,j)=>Math.round(clamp(c+(lane[j]+(isDark?15:0)-c)*amt,0,255)));
+      const alpha=clamp(.044+a*(isDark?.78:.70));
       rgb[k]=channel[0]+(channel[1]<<8)+(channel[2]<<16);
       opacity[k]=Math.round(alpha*255);
       return 'rgba('+channel.join(',')+','+alpha.toFixed(2)+')';
@@ -33,7 +40,7 @@
    width=root.clientWidth;height=root.clientHeight;
    if(!width||!height)return;
    pixel=Math.min(devicePixelRatio||1,width<650?1.7:1.6,Math.sqrt(2500000/(width*height)));
-   surface.width=Math.round(width*pixel);surface.height=Math.round(height*pixel);
+   surface.width=Math.round(width*pixel);surface.height=Math.round(height*pixel);stampCache.clear();
    ctx.setTransform(pixel,0,0,pixel,0,0);
    if(ctx.createImageData&&ctx.putImageData&&new Uint8Array(new Uint32Array([1]).buffer)[0]){
      raster=ctx.createImageData(surface.width,surface.height);
@@ -73,12 +80,14 @@
      const a=px+.13*py,b=(py-.15*px)*.86;
      const len=Math.sqrt(a*a+b*b),theta=Math.atan2(b,a);
      const swirl=theta*3.0+len*8;
-     const clear=finish?.83:smooth((len-.305)/.16),quiet=finish?.60+.40*(1-smooth((x/width-.43)/.5)):1;
+     const clear=finish?.89:.16+.84*smooth((len-.27)/.19),quiet=finish?.69+.31*(1-smooth((x/width-.43)/.5)):1;
      // Use the same quiet zone in every interaction, not only idle paint.
      const mask=gutter*clear*quiet*smooth((y-29)/72);
      const veil=mask*smooth((height-y)/(height*(finish?.12:.19)));
      const phase=((i*61+j*752+19*i*j)%307)/307;
-     spots.push({x,y,i,j,vx:0,vy:0,dx:0,dy:0,veil,gutter:mask,len,theta,swirl,heat:0,phase,
+     const va=tau*(y/height*3.65+x/width*.82),vb=tau*(y/height*2.2-x/width*1.8)+theta*.5;
+     spots.push({x,y,i,j,vx:0,vy:0,dx:0,dy:0,wx:0,wy:0,stretch:1,angle:0,co:1,si:0,facet:false,veil,gutter:mask,len,theta,swirl,heat:0,phase,
+       ac:Math.cos(va),as:Math.sin(va),bc:Math.cos(vb),bs:Math.sin(vb),lane:phase<.50?0:phase<.84?1:2,
        s:Math.sin(swirl),c:Math.cos(swirl),a:Math.sin(theta*5),b:Math.cos(theta*5),
        m:Math.cos(theta*2),n:Math.sin(theta*2)});
     }
@@ -97,7 +106,7 @@
     return [dx,dy];
   }
   function paint(now,forced=false){
-    const dt=clamp((now-last)*.06,.3,2.25);last=now;
+    const dt=clamp((now-last)*.06,.3,2.25),springDecay=Math.pow(.76,dt);last=now;
     if(mouse.touch&&now>mouse.touch){mouse.touch=0;mouse.on=false}
     const live=mouse.on&&!reduced.matches,relax=1-Math.exp(-.30*dt);
     if(live){
@@ -132,26 +141,54 @@
       const crest=(finish?.76:.71)+.095*Math.sin(u*6.8+time*.72)+.078*Math.cos(u*10.6-time*.45);
       const back=crest+.10*Math.sin(u*9-time*.67);
       const pulse=.65+.35*Math.cos(u*7.8-time*1.3);
+      const aa=1.30*Math.sin(u*9.5+time*.72)+.63*Math.cos(u*15-time*.46)-time*1.13;
+      const bb=1.4*Math.sin(u*6.1-time*.52)+time*.87;
+      const c1=Math.cos(aa),s1=Math.sin(aa),c2=Math.cos(bb),s2=Math.sin(bb);
+      const slope=(.26+ .27*Math.cos(u*9.5+time*.72)-.14*Math.sin(u*15-time*.46))*1.1;
+      const az=Math.atan2(slope,1);
       for(let row=0;row<rows;row++){
-        const p=spots[q++];if(!p)continue;
+        const p=spots[q++];if(!p||p.gutter<=.001&&p.heat<.014)continue;
         let light=0,shiftX=0,shiftY=0;
+        // Long wavefronts split and intersect as two local phases move in
+        // opposite directions. Continuous anisotropy turns selected beads
+        // into oriented filaments, without replacing the underlying lattice.
+        const field1=p.ac*c1-p.as*s1,field2=p.bc*c2-p.bs*s2;
+        const ridge1=Math.max(0,field1),ridge2=Math.max(0,field2);
+        const fil=ridge1*ridge1*ridge1,inter=ridge2*ridge2*ridge2,mix=fil*inter;
+        const lift=p.gutter*(.16+.84*Math.max(fil,inter));
+        p.wx=gap*.15*lift*(p.as*c1+p.ac*s1);
+        p.wy=gap*.23*lift*(p.bs*c2+p.bc*s2);
+        p.stretch=1+(p.phase>.19?1.62*fil+.48*inter:0)*p.gutter;
+        p.angle=az+.27*(p.bs*c2+p.bc*s2);if(!packed){p.co=Math.cos(p.angle);p.si=Math.sin(p.angle)}
+        p.facet=p.phase>.936&&(fil+inter)>.72&&p.gutter>.22;
         if(p.veil>0){
-          const rim=p.len-.456-.06*(p.s*ct+p.c*st)-.028*(p.b*ca+p.a*sa);
-          const strip=Math.max(0,1-Math.abs(rim)*6.6);
+          const rim=p.len-.42-.055*(p.s*ct+p.c*st)-.025*(p.b*ca+p.a*sa);
+          const strip=Math.max(0,1-Math.abs(rim)*5.8);
           const arc=.47+.33*(p.m*cb-p.n*sb)+.17*(p.s*cc-p.c*sc);
-          const y=p.y/height,surf=clamp(1-Math.abs(y-crest)*7.6),surf2=clamp(1-Math.abs(y-back)*12);
-          const chip=p.phase>.978?Math.max(0,Math.sin(14*p.phase-time*1.4+p.swirl))*.24:0;
-          light=(.035+strip*strip*(.086+.23*arc)+pulse*(surf*surf*.22+surf2*surf2*.13)+chip*(.32+surf))*p.veil;
-          if(finish){const low=(.055+.13*surf*surf+.04*surf2*surf2)*p.veil*smooth((y-.52)/.26)*(1-smooth((u-.38)/.45));light=light*.72+low;}
+          const y=p.y/height,surf=clamp(1-Math.abs(y-crest)*6.7),surf2=clamp(1-Math.abs(y-back)*10);
+          const chip=p.phase>.975?Math.max(0,Math.sin(14*p.phase-time*1.4+p.swirl))*.30:0;
+          const emphasis=.42+.58*Math.max(strip,surf,pulse*.5);
+          light=(.065+strip*strip*(.13+.27*arc)+pulse*(surf*surf*.19+surf2*surf2*.10)
+            +emphasis*(fil*.25+inter*.19+mix*.16)+chip*(.39+surf))*p.veil;
+          if(finish){const low=(.070+.17*surf*surf+.07*fil+.06*inter)*p.veil*smooth((y-.49)/.26)*(1-smooth((u-.38)/.45));light=light*.68+low;}
         }
         if((drifting||tight)&&p.gutter>.001){
           const ax=p.x-cursor.x,ay=p.y-cursor.y,d2=ax*ax+ay*ay;
           if(drifting&&d2<limit){
             const d=Math.sqrt(d2)||.01,u=smooth(1-d/reach)*cursor.power,k=u*p.gutter;
-            const out=r*.54*k,a=Math.atan2(ay,ax)+.21*depart*u;
-            const tx=Math.cos(a)*out+cursor.vx*.25*k,ty=Math.sin(a)*out+cursor.vy*.25*k;
-            [shiftX,shiftY]=freeSlot(p,tx,ty);
-            const glow=(.16*u+.47*u*u)*p.gutter;
+            // A local curl is continuous at the origin. The radial part
+            // fades to zero near the pointer, so the new brighter grains
+            // never expose a hard circular cutout.
+            const inner=smooth(d/(r*1.10)),out=r*.28*k*inner,twist=r*.19*k*smooth(d/(r*.72))*depart;
+            const a=Math.atan2(ay,ax)+.13*depart*u,co=Math.cos(a),si=Math.sin(a);
+            const tx=co*out-si*twist+cursor.vx*.15*k,ty=si*out+co*twist+cursor.vy*.15*k;
+            const core=smooth((d-r*.36)/(r*.53));
+            // Near the pointer the lattice breathes and brightens in place;
+            // the surrounding grains carry the larger curl.
+            if(core<.01){shiftX=tx*.14;shiftY=ty*.14}
+            else{const [sx,sy]=freeSlot(p,tx,ty);shiftX=tx*.14*(1-core)+sx*core;shiftY=ty*.14*(1-core)+sy*core;}
+            const glow=(.20*u+.48*u*u)*p.gutter;
+            p.stretch=Math.max(p.stretch,1+1.28*k);
             light=Math.max(light,glow*(finish?.72:1));
           }
           // Each tap owns its original spatial centre. Moving the pointer
@@ -161,7 +198,8 @@
             const x=p.x-wave.x,y=p.y-wave.y,d=Math.hypot(x,y)||1;
             const f=smooth(1-Math.abs(d-age*(width>800?680:460))/(gap*3.8))*(1-age/1.3)*p.gutter;
             shiftX+=x/d*f*gap*1.1;shiftY+=y/d*f*gap*1.1;
-            light=Math.max(light,f*.40*(finish?.72:1));
+            light=Math.max(light,f*.50*(finish?.72:1));
+            p.stretch=Math.max(p.stretch,1+1.7*f);
           }
         }
         if(trail.length&&!reduced.matches&&p.gutter>.1){
@@ -170,35 +208,71 @@
             if(d2>r*r*2.7)continue;
             const fade=1-(now-a.stamp)/460;
             const e=Math.max(0,1-Math.abs(Math.sqrt(d2)/r-1.15)*2.4)*fade*fade;
-            light=Math.max(light,.21*e*p.gutter);break;
+            light=Math.max(light,.33*e*p.gutter);break;
           }
         }
         if(!forced&&moving>0&&(shiftX||shiftY||p.dx||p.dy)){
-          const decay=Math.pow(.76,dt);
-          p.vx=(p.vx+(shiftX-p.dx)*.115*dt)*decay;p.vy=(p.vy+(shiftY-p.dy)*.115*dt)*decay;
+          p.vx=(p.vx+(shiftX-p.dx)*.115*dt)*springDecay;p.vy=(p.vy+(shiftY-p.dy)*.115*dt)*springDecay;
           p.dx+=p.vx*dt;p.dy+=p.vy*dt;
           if(Math.abs(p.dx)+Math.abs(p.dy)+Math.abs(p.vx)+Math.abs(p.vy)<.16)p.dx=p.dy=p.vx=p.vy=0;
         }else if(forced||moving<=0){p.dx=p.dy=p.vx=p.vy=0}
         light=clamp(light,0,finish?.46:.68);
         p.heat=forced?light:light+(p.heat-light)*(light>p.heat?.38:.84);
         if(p.heat<.014)continue;
-        pools[Math.min(63,Math.floor(p.heat*63))].push(p);
+        pools[p.lane*64+Math.min(63,Math.floor(p.heat*63))].push(p);
       }
     }
     if(packed){
       const sw=raster.width,sh=raster.height;
-      for(let k=0;k<64;k++){
+      for(let k=0;k<192;k++){
         const group=pools[k];if(!group.length)continue;
-        const r=gap*(.064+.158*k/63)*pixel,outer=r+.5,inside=(r-.5)**2,outside=outer**2;
-        const color=rgb[k],a=opacity[k],solid=color|(a<<24);
+        const amp=(k%64)/63,r=gap*(.071+.183*amp)*pixel;
+        const size=Math.max(2,Math.round(r*4)),color=rgb[k],a=opacity[k];
         for(let j=0;j<group.length;j++){
-          const p=group[j],cx=(p.x+p.dx)*pixel-.5,cy=(p.y+p.dy)*pixel-.5;
-          const l=Math.max(0,Math.ceil(cx-outer)),u=Math.max(0,Math.ceil(cy-outer)),endX=Math.min(sw-1,cx+outer),endY=Math.min(sh-1,cy+outer);
-          for(let y=u;y<=endY;y++){
-            const yd=(y-cy)*(y-cy),base=y*sw;
-            for(let x=l;x<=endX;x++){
-              const d=yd+(x-cx)*(x-cx);
-              if(d<outside)packed[base+x]=d<inside?solid:color|((a*(outer-Math.sqrt(d)))<<24);
+          const p=group[j];
+          // A quarter-pixel atlas of antialiased bead stamps avoids solving
+          // rotated ellipse/diamond distance fields for every pixel each frame.
+          // The stamps are small, deterministic and reset when DPR/size changes.
+          const qx=Math.round(((p.x+p.dx+p.wx)*pixel-.5)*4),qy=Math.round(((p.y+p.dy+p.wy)*pixel-.5)*4);
+          const ix=Math.floor(qx/4),iy=Math.floor(qy/4),fx=(qx&3),fy=(qy&3);
+          const aspect=p.facet?0:p.stretch<1.10?4:clamp(Math.round(p.stretch*4),4,9);
+          const ang=aspect===4?12:clamp(Math.round(p.angle*12/Math.PI)+12,0,24);
+          const key=(((size*10+aspect)*25+ang)*4+fx)*4+fy;
+          let stamp=stampCache.get(key);
+          if(!stamp){
+            const rr=size*.25,stretch=Math.max(1,aspect*.25),facet=aspect===0;
+            const major=rr*(facet?1.45:stretch),minor=rr*(facet?.78:1-.19*(1-1/stretch));
+            const ext=Math.ceil((aspect===4?rr:major)+1.25),angle=(ang-12)*Math.PI/12,co=Math.cos(angle),si=Math.sin(angle);
+            const offsets=[],coords=[],weights=[],inr=1/minor,im=1/major;
+            for(let sy=-ext;sy<=ext;sy++)for(let sx=-ext;sx<=ext;sx++){
+              const xd=sx-fx*.25,yd=sy-fy*.25;
+              let coverage;
+              if(aspect===4){coverage=clamp(rr+.5-Math.hypot(xd,yd));}
+              else{
+                const xx=(xd*co+yd*si)*im,yy=(yd*co-xd*si)*inr;
+                const d=facet?Math.abs(xx)+Math.abs(yy):Math.sqrt(xx*xx+yy*yy);
+                coverage=clamp((1-d)*minor+.5);
+              }
+              if(coverage>.004){offsets.push(sy*sw+sx);coords.push(sx,sy);weights.push(Math.round(255*coverage));}
+            }
+            stamp={extent:ext,offsets:Int32Array.from(offsets),coords:Int8Array.from(coords),weights:Uint8Array.from(weights)};
+            // At typical DPR fewer than two thousand stamps are possible;
+            // the cap preserves bounded memory even on unusual viewport sizes.
+            if(stampCache.size>=3072)stampCache.clear();
+            stampCache.set(key,stamp);
+          }
+          const {extent,offsets,coords,weights}=stamp,base=iy*sw+ix;
+          if(ix>=extent&&iy>=extent&&ix+extent<sw&&iy+extent<sh){
+            for(let n=0;n<offsets.length;n++){
+              const pa=(a*weights[n]+127)/255|0,index=base+offsets[n];
+              if(pa>(packed[index]>>>24))packed[index]=color|(pa<<24);
+            }
+          }else{
+            for(let n=0;n<offsets.length;n++){
+              const xx=ix+coords[n*2],yy=iy+coords[n*2+1];
+              if(xx<0||yy<0||xx>=sw||yy>=sh)continue;
+              const pa=(a*weights[n]+127)/255|0,index=yy*sw+xx;
+              if(pa>(packed[index]>>>24))packed[index]=color|(pa<<24);
             }
           }
         }
@@ -206,13 +280,19 @@
       }
       ctx.putImageData(raster,0,0);return;
     }
-    for(let k=0;k<64;k++){
+    for(let k=0;k<192;k++){
       const group=pools[k]; if(!group.length)continue;
-      const radius=gap*(.064+.158*k/63);
+      const radius=gap*(.071+.183*(k%64)/63);
       ctx.fillStyle=signal[k];ctx.beginPath();
       for(let j=0;j<group.length;j++){
-        const p=group[j],cx=p.x+p.dx,cy=p.y+p.dy;
-        ctx.moveTo(cx+radius,cy);ctx.arc(cx,cy,radius,0,tau);
+        const p=group[j],cx=p.x+p.dx+p.wx,cy=p.y+p.dy+p.wy;
+        if(p.facet&&ctx.lineTo&&ctx.closePath){
+          const a=radius*1.45,b=radius*.78,c=p.co,s=p.si;
+          ctx.moveTo(cx+a*c,cy+a*s);ctx.lineTo(cx-b*s,cy+b*c);ctx.lineTo(cx-a*c,cy-a*s);ctx.lineTo(cx+b*s,cy-b*c);ctx.closePath();
+        }else if(p.stretch>=1.10&&ctx.ellipse){
+          const a=radius*Math.min(2.25,p.stretch),b=radius*(1-.19*(1-1/p.stretch));
+          ctx.moveTo(cx+a*p.co,cy+a*p.si);ctx.ellipse(cx,cy,a,b,p.angle,0,tau);
+        }else{ctx.moveTo(cx+radius,cy);ctx.arc(cx,cy,radius,0,tau);}
       }
       ctx.fill();group.length=0;
     }
