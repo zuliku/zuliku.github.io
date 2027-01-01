@@ -16,7 +16,7 @@
   const stampCache=new Map();
   let raster,packed,rgb=new Uint32Array(192),opacity=new Float32Array(192);
   let width=0,height=0,gap=12,cols=0,rows=0,pixel=1,originX=0,originY=0;
-  let counter=0,running=false,moving=0,request=0,last=0,target=0,tint=schemes[0].slice(),signal,renderCost=0;
+  let counter=0,running=false,moving=0,request=0,last=0,lastInput=0,target=0,tint=schemes[0].slice(),signal,renderCost=0;
   let isDark,occupied,hashStride,center,detached=false;
   function palette(){
     isDark=finish||document.documentElement.dataset.light==='off';
@@ -26,10 +26,12 @@
     const warm=smooth((tint[0]-tint[2]+25)/140);
     const accent1=[65+149*warm,181-18*warm,179-72*warm];
     const accent2=[145+51*warm,127+22*warm,208-46*warm];
-    const lanes=[tint,tint.map((v,i)=>v*.43+accent1[i]*.57),tint.map((v,i)=>v*.48+accent2[i]*.52)];
+    const lanes=finish?[tint,tint.map((v,i)=>v*.43+accent1[i]*.57),tint.map((v,i)=>v*.48+accent2[i]*.52)]
+      :[tint.map((v,i)=>v*.62+[41,73,158][i]*.38),[186,99,67],[112,110,103]];
+    const paperBase=finish?null:(isDark?[[110,137,181],[170,125,109],[142,137,124]]:[[100,119,156],[164,120,102],[122,118,108]]);
     signal=Array.from({length:192},(_,k)=>{
       const a=(k%64)/63,amt=smooth((a-.08)/.52),lane=lanes[Math.floor(k/64)];
-      const channel=start.map((c,j)=>Math.round(clamp(c+(lane[j]+(isDark?15:0)-c)*amt,0,255)));
+      const channel=(paperBase?.[Math.floor(k/64)]||start).map((c,j)=>Math.round(clamp(c+(lane[j]+(isDark?15:0)-c)*amt,0,255)));
       const alpha=clamp(.044+a*(isDark?.78:.70));
       rgb[k]=channel[0]+(channel[1]<<8)+(channel[2]<<16);
       opacity[k]=Math.round(alpha*255);
@@ -87,7 +89,7 @@
      const phase=((i*61+j*752+19*i*j)%307)/307;
      const va=tau*(y/height*3.65+x/width*.82),vb=tau*(y/height*2.2-x/width*1.8)+theta*.5;
      spots.push({x,y,i,j,vx:0,vy:0,dx:0,dy:0,wx:0,wy:0,stretch:1,angle:0,co:1,si:0,facet:false,veil,gutter:mask,len,theta,swirl,heat:0,phase,
-       ac:Math.cos(va),as:Math.sin(va),bc:Math.cos(vb),bs:Math.sin(vb),lane:phase<.50?0:phase<.84?1:2,
+       ac:Math.cos(va),as:Math.sin(va),bc:Math.cos(vb),bs:Math.sin(vb),lane:finish?(phase<.50?0:phase<.84?1:2):(phase>.92&&y/height>.36&&x/width<.66?1:phase>.80?2:0),
        s:Math.sin(swirl),c:Math.cos(swirl),a:Math.sin(theta*5),b:Math.cos(theta*5),
        m:Math.cos(theta*2),n:Math.sin(theta*2)});
     }
@@ -148,7 +150,7 @@
       const az=Math.atan2(slope,1);
       for(let row=0;row<rows;row++){
         const p=spots[q++];if(!p||p.gutter<=.001&&p.heat<.014)continue;
-        let light=0,shiftX=0,shiftY=0;
+        let light=0,shiftX=0,shiftY=0,lane=p.lane;
         // Long wavefronts split and intersect as two local phases move in
         // opposite directions. Continuous anisotropy turns selected beads
         // into oriented filaments, without replacing the underlying lattice.
@@ -206,6 +208,20 @@
             else{const [sx,sy]=freeSlot(p,tx,ty);shiftX=tx*.14*(1-core)+sx*core;shiftY=ty*.14*(1-core)+sy*core;}
             const glow=(.20*u+.48*u*u)*p.gutter;
             p.stretch=Math.max(p.stretch,1+1.28*k);
+            if(!finish){
+              // The local grains lean like ink nibs in the pointer's
+              // direction of travel. The centre stays occupied; tint
+              // accents group with the coloured plates rather than rainbow.
+              const speed=clamp(Math.hypot(cursor.vx,cursor.vy)/(gap*2.8));
+              const heading=Math.atan2(cursor.vy,cursor.vx);
+              const dx=k*cursor.vx*.25,dy=k*cursor.vy*.25;
+              shiftX=shiftX*.44+dx;shiftY=shiftY*.44+dy;
+              p.stretch=Math.max(p.stretch,1+k*(.60+speed*1.12));
+              p.angle=p.angle*(1-speed*k)+heading*speed*k;
+              if(p.phase>.72&&k>.56)lane=1;
+              if(k>.58&&p.phase>.94)p.facet=true;
+              if(!packed){p.co=Math.cos(p.angle);p.si=Math.sin(p.angle)}
+            }
             light=Math.max(light,glow*(finish?.72:1));
           }
           // Each tap owns its original spatial centre. Moving the pointer
@@ -236,7 +252,7 @@
         light=clamp(light,0,finish?.46:.59);
         p.heat=forced?light:light+(p.heat-light)*(light>p.heat?.38:.84);
         if(p.heat<.014)continue;
-        pools[p.lane*64+Math.min(63,Math.floor(p.heat*63))].push(p);
+        pools[lane*64+Math.min(63,Math.floor(p.heat*63))].push(p);
       }
     }
     if(packed){
@@ -323,7 +339,11 @@
       const start=performance.now();paint(now);const cost=performance.now()-start;
       renderCost=renderCost?renderCost*.88+cost*.12:cost;
     }
-    if(finish||mouse.on||moving>0||pulses.length||trail.length||tint.some((n,i)=>Math.abs(n-schemes[target][i])>1)){
+    const needsTint=tint.some((n,i)=>Math.abs(n-schemes[target][i])>1);
+    // A held mouse highlights the same grains and doesn't need another
+    // animation frame once the spring and all short pulses have settled.
+    if(!finish&&mouse.on&&!mouse.touch&&now-lastInput>1300&&!pulses.length&&!trail.length&&!needsTint)return;
+    if(finish||mouse.on||moving>0||pulses.length||trail.length||needsTint){
       request=requestAnimationFrame(tick);
     }else{paint(now,true)}
   }
@@ -344,7 +364,7 @@
        trail.push({x:mouse.x,y:mouse.y,stamp:performance.now()});
        if(trail.length>5)trail.shift();
     }
-    mouse.x=e.clientX-b.left;mouse.y=e.clientY-b.top;mouse.on=true;
+    mouse.x=e.clientX-b.left;mouse.y=e.clientY-b.top;mouse.on=true;lastInput=performance.now();
     mouse.touch=e.pointerType==='touch'?performance.now()+460:0;moving=40;start();
   }
   function away(){if(!mouse.touch){mouse.on=false;start()}}
@@ -367,7 +387,7 @@
   const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{running=entries[entries.length-1].isIntersecting;cycle()}):null;
   resize();io?.observe(root);if(!io){running=true;cycle()}
   return {recolor(i){target=i%schemes.length;if(reduced.matches)paint(performance.now(),true);else start()},
-    pulse:ripple,refresh(){palette();paint(performance.now(),true)},
+    pulse:ripple,refresh(){palette();paint(performance.now(),true);if(mouse.on){lastInput=performance.now();start()}},
     suspend(yes){detached=yes;if(yes){mouse.on=false;mouse.touch=0;cursor.on=false;cursor.power=0;trail.length=pulses.length=0}cycle()}};
  }
  window.createMeter=meter;

@@ -3,12 +3,14 @@
 #home.stage{
  --collage-ground:#f5f3ec;--collage-blue:#29499e;--collage-paper:#e5dfc4;--collage-rust:#d57450;
  --collage-ink:#252625;--collage-paper-ink:#272923;--collage-blue-ink:#f7f1de;--collage-dot:#c7d4ef;
+ --collage-deep:#203f89;--collage-under:#183471;--collage-paper-under:#b9b299;--collage-grain:#77745d;
  --collage-accent:#29499e;--collage-rule:rgb(47 48 38 / .22);
  min-height:min(100svh,1050px);background:linear-gradient(180deg,var(--collage-ground) 0% 86%,var(--surface) 100%);
 }
 html[data-light=off] #home.stage{
  --collage-ground:#141719;--collage-blue:#3454a4;--collage-paper:#d1cbb0;--collage-rust:#bd694c;
  --collage-ink:#f5efe4;--collage-paper-ink:#272923;--collage-blue-ink:#fbf1dd;--collage-dot:#c4d2f2;
+ --collage-deep:#294792;--collage-under:#193570;--collage-paper-under:#969279;--collage-grain:#6b6855;
  --collage-accent:#b1c3ed;--collage-rule:rgb(230 233 237 / .22);
 }
 #home.stage::before{background:none;opacity:1;transition:none}
@@ -34,7 +36,16 @@ html[data-light=off] #home.stage{
 .letterInk{fill:var(--collage-ink)}
 .letterOnBlue{fill:var(--collage-blue-ink)}
 .letterOnPaper{fill:var(--collage-paper-ink)}
-.stipple{fill:var(--collage-dot);opacity:.5;pointer-events:none}
+/* Separate substrate impressions and halftone are clipped to their own
+   original registration marks; the calligraphy layer never distorts. */
+.printUnderBlue{fill:var(--collage-under)}
+.printUnderPaper{fill:var(--collage-paper-under)}
+.overprintFacet{fill:var(--collage-deep);opacity:.9}
+.screenDot{fill:var(--collage-dot);opacity:.73}
+.grainDot{fill:var(--collage-grain);opacity:.19}
+.printScreen,.printLight,.paperGrain{pointer-events:none}
+.printLight{opacity:0}
+.printGlowStop{stop-color:var(--collage-dot)}
 .heroFoot{
  display:flex;justify-content:space-between;align-items:center;gap:22px;
  margin-top:clamp(4px,1.85vw,33px);padding-top:clamp(12px,1.4vw,23px);
@@ -58,17 +69,17 @@ html[data-light=off] #home.stage{
    its clipped pigment always travel together, preserving color registration. */
 @media(prefers-reduced-motion:no-preference){
  .collagePaperwork{animation:paper-settle 1.05s var(--curve) backwards;transform-origin:50% 50%;transform-box:fill-box;}
- .pigmentRust{transition:transform .72s cubic-bezier(.22,.8,.18,1);transform-origin:center;transform-box:fill-box}
- .stipple{transition:opacity .6s;animation:ink-settle 1.4s .15s var(--curve) backwards}
+ .pigmentRust,.printUnderBlue,.printUnderPaper,.printScreen{transform-box:fill-box;transform-origin:center;transition:transform .63s cubic-bezier(.22,.8,.18,1)}
+ .pigmentRust{transform:translate(var(--print-x,0px),var(--print-y,0px))}
+ .printUnderBlue{transform:translate(var(--print-edge-x,0px),var(--print-edge-y,0px))}
+ .printUnderPaper{transform:translate(var(--print-paper-x,0px),var(--print-paper-y,0px))}
+ .printScreen{transform:translate(var(--print-screen-x,0px),var(--print-screen-y,0px))}
+ .printLight{opacity:var(--print-glow,0);transition:opacity .45s ease}
+
  #home .heroFoot{animation:caption-settle .85s .17s var(--curve) backwards}
  #home .heroDescription,#home .heroActions{animation:none}
  @keyframes paper-settle{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}
- @keyframes ink-settle{from{opacity:0}to{opacity:.5}}
  @keyframes caption-settle{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- #home .collagePhrase:hover .pigmentRust{transform:translate(5px,3px) rotate(1.2deg)}
- #home .collagePhrase:hover .stipple{opacity:.79}
 }
 @media(max-width:740px){
  #home.stage{min-height:min(100svh,790px)}
@@ -99,10 +110,10 @@ html[data-light=off] #home.stage{
  #home .collagePhrase{width:min(100%,calc(60svh * 380 / 470))}
 }
 @media(prefers-reduced-motion:reduce){
- #home .collagePaperwork,#home .pigmentRust,#home .stipple,#home .heroFoot,#home .landing,#home .heroDescription,#home .heroActions{animation:none;transition:none;transform:none}
+ #home .collagePaperwork,#home .pigmentRust,#home .printUnderBlue,#home .printUnderPaper,#home .printScreen,#home .printLight,#home .heroFoot,#home .landing,#home .heroDescription,#home .heroActions{animation:none;transition:none;transform:none}
 }
 @media(forced-colors:active){
  #home.stage{background:Canvas}
- #home.stage::before,#meter,.pigmentBlue,.pigmentPaper,.pigmentRust,.stipple,.letterOnBlue,.letterOnPaper{display:none}
+ #home.stage::before,#meter,.pigmentBlue,.pigmentPaper,.pigmentRust,.printUnderBlue,.printUnderPaper,.overprintFacet,.printScreen,.paperGrain,.printLight,.letterOnBlue,.letterOnPaper{display:none}
  .letterInk{fill:CanvasText}
 }
