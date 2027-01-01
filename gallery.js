@@ -387,6 +387,10 @@ const flights=new Set();
 const posterDimensions={"latent":[960,540,[480,720]],"hello":[1920,1080,[480,960]],"valley":[1440,860,[480,960]],"train":[1920,868,[480,960]],"snow":[1536,864,[480,960]],"nova":[1280,720,[480,960]],"luma":[1800,1149,[480,960]],"classflow":[512,512,[]],"moji":[1456,1800,[480,960]],"bering":[810,1440,[480]],"photo":[1200,750,[480,960]]};
 function posterSizes(index,count){
  if(view==='rows')return 'auto, (max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
+ // Bering is the only portrait framed narrower than its landscape card.
+ // Match the visible image rather than request a larger derivative for its matte.
+ if(count===11&&index===9)return 'auto, (max-width:720px) 54vw, (max-width:1120px) 25vw, (max-width:2200px) 27vw, 610px';
+ if(count===3&&index===2)return 'auto, (max-width:720px) 54vw, (max-width:1120px) 44vw, (max-width:2200px) 21vw, 466px';
  const wide=count%2===1&&index===count-1;
  // The full exhibition has 7/5, 4/4/4, 6/6, 5/7, and 4/8 columns.
  // Lazy auto sizes follows the actual slot; conservative width fallbacks
