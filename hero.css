@@ -1,124 +1,108 @@
-/* Editorial identity. The headline itself is the art; the page remains readable
-   without scripting, animation or a webfont. Both custom faces are local subsets. */
-@font-face{font-family:"Editorial Name";src:url(fonts/editorial-name.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+4F1F,U+53F6,U+94ED}
-@font-face{font-family:"Editorial Alias";src:url(fonts/editorial-alias.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0069,U+006B-006C,U+0075,U+007A}
-
+/* The handmade cover: four outlines taken from the existing InkNote work,
+   layered like screenprinted ink across an asymmetric cut-paper composition. */
 #home.stage{
- --title-accent:#405b9a;--rule:rgb(32 44 70 / .19);
- --hero-paper:#f5f5f2;--hero-glow:rgb(200 210 226 / .23);
- min-height:min(100svh,980px);background:linear-gradient(180deg,var(--hero-paper) 0% 84%,var(--surface) 100%);
+ --collage-ground:#f5f3ec;--collage-blue:#29499e;--collage-paper:#e5dfc4;--collage-rust:#d57450;
+ --collage-ink:#252625;--collage-paper-ink:#272923;--collage-blue-ink:#f7f1de;--collage-dot:#c7d4ef;
+ --collage-accent:#29499e;--collage-rule:rgb(47 48 38 / .22);
+ min-height:min(100svh,1050px);background:linear-gradient(180deg,var(--collage-ground) 0% 86%,var(--surface) 100%);
 }
 html[data-light=off] #home.stage{
- --title-accent:#98b1f2;--rule:rgb(206 220 250 / .20);
- --hero-paper:#121519;--hero-glow:rgb(65 89 138 / .17);
+ --collage-ground:#141719;--collage-blue:#3454a4;--collage-paper:#d1cbb0;--collage-rust:#bd694c;
+ --collage-ink:#f5efe4;--collage-paper-ink:#272923;--collage-blue-ink:#fbf1dd;--collage-dot:#c4d2f2;
+ --collage-accent:#b1c3ed;--collage-rule:rgb(230 233 237 / .22);
 }
-#home.stage::before{
- background:radial-gradient(ellipse 68% 70% at 75% 45%,var(--hero-glow),transparent 82%);
- opacity:1;transition:none
-}
+#home.stage::before{background:none;opacity:1;transition:none}
 #home .landing{
  display:flex;align-items:stretch;justify-content:center;gap:0;
- padding:clamp(48px,8.5svh,106px) 0 clamp(54px,10.5svh,116px);
+ padding:clamp(20px,3.5svh,52px) 0 clamp(36px,7svh,76px);
  animation:none;flex:1;
 }
-#home .story{align-self:center;width:100%;padding:0;text-align:left;pointer-events:auto}
-#home .heroKicker{
- margin:0 0 clamp(10px,2.8vw,44px);max-width:none;
- font:500 clamp(15px,1.2vw,22px)/1.45 Manrope,"PingFang SC","Microsoft YaHei",sans-serif;
- color:var(--soft);letter-spacing:.16em;display:table;
+#home .story{
+ position:relative;align-self:center;width:100%;padding:0;text-align:left;
+ pointer-events:none;
 }
-.typeComposition{
- display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(14px,3.4vw,70px);
- padding:0 0 clamp(25px,4vw,64px);min-width:0
+#home .collagePhrase{
+ font-size:0;line-height:0;letter-spacing:0;
+ display:block;position:relative;margin:0 auto;width:100%;max-width:1560px;
+ padding:0;pointer-events:auto;animation:none;
 }
-#home .heroName{
- display:flex;align-items:baseline;justify-content:flex-start;
- width:max-content;max-width:100%;white-space:nowrap;
- font-family:"Editorial Name","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
- font-size:clamp(78px,15.8vw,303px);font-weight:700;line-height:1.08;
- color:var(--ink);letter-spacing:-.035em;
- margin:0 0 0 -.045em;padding:0;animation:none;
- font-synthesis:none;
-}
-.heroName span{display:block;transform-origin:50% 75%;transition:transform .76s var(--curve),color .38s ease}
-.heroName span:nth-child(2){margin-inline:.028em}
-#home .heroAlias{
- font:italic 400 clamp(46px,8.8vw,168px)/1.05 "Editorial Alias","Bodoni Moda","Georgia",serif;
- margin:0 .06em .06em 0;letter-spacing:-.04em;width:max-content;max-width:100%;
- color:var(--title-accent);white-space:nowrap;flex:none;
- font-synthesis:none;
-}
+.collageArtwork{width:100%;height:auto;overflow:visible;display:block;isolation:isolate}
+.collageArtwork.collageMobile{display:none}
+.pigmentBlue{fill:var(--collage-blue)}
+.pigmentPaper{fill:var(--collage-paper)}
+.pigmentRust{fill:var(--collage-rust)}
+.letterInk{fill:var(--collage-ink)}
+.letterOnBlue{fill:var(--collage-blue-ink)}
+.letterOnPaper{fill:var(--collage-paper-ink)}
+.stipple{fill:var(--collage-dot);opacity:.5;pointer-events:none}
 .heroFoot{
- display:flex;justify-content:space-between;align-items:center;gap:20px;
- border-top:1px solid var(--rule);padding-top:clamp(21px,2.6vw,45px);
+ display:flex;justify-content:space-between;align-items:center;gap:22px;
+ margin-top:clamp(4px,1.85vw,33px);padding-top:clamp(12px,1.4vw,23px);
+ pointer-events:auto
 }
 #home .heroDescription{
  margin:0;max-width:none;line-height:1.65;font-weight:450;
- font-size:clamp(16px,1.55vw,27px);letter-spacing:.01em;color:var(--soft)
+ font-size:clamp(16px,1.52vw,25px);letter-spacing:.01em;color:var(--soft);
 }
 #home .heroActions{
  margin:0;gap:clamp(16px,2.3vw,44px);align-self:center;flex:none;
 }
 #home .heroActions .pill,#home #showReel{
- height:clamp(46px,3.65vw,66px);font-size:clamp(14px,1.1vw,21px)
+ height:clamp(46px,3.65vw,66px);font-size:clamp(14px,1.1vw,21px);
 }
 #home .heroActions .pill{box-shadow:none}
-#home .heroActions .pill:hover{background:var(--title-accent);color:var(--hero-paper)}
-#home #showReel .teaser{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
-#home #showReel:hover .teaser{background:var(--title-accent);color:var(--hero-paper)}
-/* A single composed arrival, no continual movement of text. */
+#home .heroActions .pill:hover{background:var(--collage-accent);color:var(--collage-ground)}
+#home #showReel .teaser{background:transparent;box-shadow:inset 0 0 0 1px var(--collage-rule)}
+#home #showReel:hover .teaser{background:var(--collage-accent);color:var(--collage-ground)}
+/* Short, material-like arrival with no perpetual idle deformation. The text and
+   its clipped pigment always travel together, preserving color registration. */
 @media(prefers-reduced-motion:no-preference){
- #home .heroName span{animation:letter-arrive .92s var(--curve) backwards}
- #home .heroName span:nth-child(2){animation-delay:.075s}
- #home .heroName span:nth-child(3){animation-delay:.15s}
- #home .heroKicker{animation:caption-arrive .65s var(--curve) backwards}
- #home .heroAlias{animation:caption-arrive .84s .17s var(--curve) backwards}
- #home .heroFoot{animation:caption-arrive .76s .23s var(--curve) backwards}
+ .collagePaperwork{animation:paper-settle 1.05s var(--curve) backwards;transform-origin:50% 50%;transform-box:fill-box;}
+ .pigmentRust{transition:transform .72s cubic-bezier(.22,.8,.18,1);transform-origin:center;transform-box:fill-box}
+ .stipple{transition:opacity .6s;animation:ink-settle 1.4s .15s var(--curve) backwards}
+ #home .heroFoot{animation:caption-settle .85s .17s var(--curve) backwards}
  #home .heroDescription,#home .heroActions{animation:none}
- @keyframes letter-arrive{from{opacity:0;transform:translateY(.13em)}to{opacity:1;transform:none}}
- @keyframes caption-arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+ @keyframes paper-settle{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes ink-settle{from{opacity:0}to{opacity:.5}}
+ @keyframes caption-settle{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .heroName span:hover{transform:translateY(-.025em);color:var(--title-accent)}
-}
-@media(max-width:1000px){
- #home .heroName{font-size:clamp(82px,16vw,160px)}
- #home .heroAlias{font-size:clamp(44px,8.4vw,88px)}
+ #home .collagePhrase:hover .pigmentRust{transform:translate(5px,3px) rotate(1.2deg)}
+ #home .collagePhrase:hover .stipple{opacity:.79}
 }
 @media(max-width:740px){
- #home.stage{min-height:min(100svh,700px)}
- #home .landing{padding:clamp(43px,12svh,90px) 0 clamp(53px,12svh,100px)}
- #home .heroKicker{font-size:14px;letter-spacing:.13em;margin-bottom:clamp(12px,3vw,26px)}
- .typeComposition{display:block;position:relative;padding-bottom:clamp(23px,6vw,37px)}
- #home .heroName{font-size:clamp(75px,23.4vw,160px);line-height:1.10;margin-left:-.035em}
- #home .heroAlias{font-size:clamp(46px,13.4vw,91px);margin:.14em .085em 0 auto;line-height:.98;}
- .heroFoot{display:block;padding-top:clamp(17px,4.6vw,30px)}
- #home .heroDescription{font-size:clamp(15px,3.6vw,19px);max-width:100%;margin:0}
- #home .heroActions{margin-top:clamp(16px,4vw,28px);gap:clamp(16px,5.5vw,28px);width:auto}
+ #home.stage{min-height:min(100svh,790px)}
+ #home .landing{padding:clamp(20px,4.8svh,52px) 0 clamp(32px,7svh,72px)}
+ #home .collagePhrase{width:min(100%,430px)}
+ .collageArtwork.collageDesktop{display:none}
+ .collageArtwork.collageMobile{display:block}
+ .heroFoot{display:block;margin-top:clamp(5px,2vw,14px);padding-top:10px}
+ #home .heroDescription{font-size:clamp(15px,3.5vw,18px);max-width:100%;margin:0}
+ #home .heroActions{margin-top:clamp(14px,4vw,26px);gap:clamp(15px,5vw,28px);width:auto}
  #home .heroActions .pill,#home #showReel{height:46px;font-size:14px}
  #home .heroActions .pill{padding-inline:18px}
 }
 @media(max-width:355px){
- #home .heroName{font-size:23vw}
- #home .heroDescription{font-size:14px;line-height:1.75}
+ #home .heroDescription{font-size:14px;line-height:1.7}
  #home .heroActions{gap:14px}
  #home .heroActions .pill{padding-inline:15px}
 }
-@media(max-height:490px) and (min-width:741px){
+@media(max-height:500px) and (min-width:741px){
  #home.stage{min-height:0}
- #home .landing{padding:28px 0 40px}
- #home .heroKicker{margin-bottom:10px}
- #home .heroName{font-size:min(13vw,112px)}
- #home .heroAlias{font-size:min(7vw,70px)}
- .typeComposition{padding-bottom:20px}
- .heroFoot{padding-top:15px}
+ #home .landing{padding:12px 0 30px}
+ #home .collagePhrase{width:min(100%,calc(68svh * 1200 / 460))}
+ .heroFoot{padding-top:6px;margin-top:0}
+}
+@media(max-height:680px) and (max-width:740px){
+ #home.stage{min-height:0}
+ #home .landing{padding:12px 0 32px}
+ #home .collagePhrase{width:min(100%,calc(60svh * 380 / 470))}
 }
 @media(prefers-reduced-motion:reduce){
- #home .heroName span,#home .heroKicker,#home .heroAlias,#home .heroFoot,#home .landing,#home .heroDescription,#home .heroActions{animation:none;transition:none;transform:none}
+ #home .collagePaperwork,#home .pigmentRust,#home .stipple,#home .heroFoot,#home .landing,#home .heroDescription,#home .heroActions{animation:none;transition:none;transform:none}
 }
 @media(forced-colors:active){
  #home.stage{background:Canvas}
- #home.stage::before,#meter{display:none}
- #home .heroAlias{color:CanvasText}
- .heroFoot{border-color:CanvasText}
+ #home.stage::before,#meter,.pigmentBlue,.pigmentPaper,.pigmentRust,.stipple,.letterOnBlue,.letterOnPaper{display:none}
+ .letterInk{fill:CanvasText}
 }

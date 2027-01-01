@@ -1,4 +1,4 @@
-/* A prismatic interference lattice: depth, curved micro-filaments and crystalline nodes. */
+/* Screenprint halftone for the home collage; responsive grains, fixed idle positions. */
 (() => {
  'use strict';
  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
@@ -58,7 +58,7 @@
    else center=part?.width?{x:part.left+part.width/2-rect.left,y:part.top+part.height/2-rect.top,w:part.width,h:part.height}:{x:width*.68,y:height*.45,w:width*.55,h:width*.36};
    spots.length=0;cursor.power=cursor.vx=cursor.vy=0;cursor.on=false;trail.length=pulses.length=0;
    const zones=[];
-   for(const [selector,soft] of finish?[['.aboutIdentity',6],['.bio',7]]:[['.heroKicker',3],['.heroName',4],['.heroAlias',3],['.heroDescription',4],['.heroActions',3],['header nav',4],['.brand',4]]){
+   for(const [selector,soft] of finish?[['.aboutIdentity',6],['.bio',7]]:[['.heroKicker',2],['.heroName',3],['.heroAlias',2],['.heroDescription',2],['.heroActions',2],['header nav',4],['.brand',4]]){
      const b=root.querySelector(selector)?.getBoundingClientRect();
      if(b?.width&&b?.height)zones.push({left:b.left-rect.left,right:b.right-rect.left,top:b.top-rect.top,bottom:b.bottom-rect.top,soft:gap*soft});
    }
@@ -80,7 +80,7 @@
      const a=px+.13*py,b=(py-.15*px)*.86;
      const len=Math.sqrt(a*a+b*b),theta=Math.atan2(b,a);
      const swirl=theta*3.0+len*8;
-     const clear=finish?.89:1,quiet=finish?.69+.31*(1-smooth((x/width-.43)/.5)):.57+.23*smooth((x/width-.25)/.65);
+     const clear=finish?.89:1,quiet=finish?.69+.31*(1-smooth((x/width-.43)/.5)):.83+.17*smooth((x/width-.25)/.65);
      // Use the same quiet zone in every interaction, not only idle paint.
      const mask=gutter*clear*quiet*smooth((y-29)/72);
      const veil=mask*smooth((height-y)/(height*(finish?.12:.19)));
@@ -122,7 +122,7 @@
     const drifting=!reduced.matches&&cursor.power>.006,tight=!reduced.matches&&pulses.length>0;
     if(drifting||tight)moving=40;
     else if(moving>0)moving=Math.max(0,moving-dt);
-    const time=reduced.matches?0:now*.00077;
+    const time=reduced.matches||!finish?0:now*.00077;
     while(trail.length&&now-trail[0].stamp>460)trail.shift();
     const newTint=schemes[target];
     if(tint.some((n,i)=>Math.abs(n-newTint[i])>1)){
@@ -170,7 +170,23 @@
           const emphasis=.42+.58*Math.max(strip,surf,pulse*.5);
           light=(.065+strip*strip*(.13+.27*arc)+pulse*(surf*surf*.19+surf2*surf2*.10)
             +emphasis*(fil*.25+inter*.19+mix*.16)+chip*(.39+surf))*p.veil;
-          if(!finish)light*=.67;
+          if(!finish){
+            // Fixed graphic screen: larger ink dots in right and lower-left
+            // paper windows. Small asymmetric clusters, not moving ridges
+            // or an autonomous liquid field. Pointer temporarily bends it.
+            const X=p.x/width,Y=p.y/height;
+            const right=smooth((X-.39)/.35)*smooth((.91-Y)/.25);
+            const lower=smooth((Y-.56)/.20)*smooth((.49-X)/.26);
+            const diagonal=smooth((X+Y-.58)/.30)*smooth((1.52-X-Y)/.22);
+            const tonal=Math.max(right,lower,diagonal*.48);
+            const variation=.65+.35*Math.sin((p.i%7+2*p.j%5)*1.25)**2;
+            light=(.11+.34*tonal*variation+.09*p.phase)*p.veil;
+            p.wx=p.wy=0;
+            p.stretch=p.phase>.65?1.18+.70*tonal:1;
+            p.angle=p.phase>.82?-.74:.28;
+            p.facet=p.phase>.968&&tonal>.28;
+            if(!packed){p.co=Math.cos(p.angle);p.si=Math.sin(p.angle)}
+          }
           if(finish){const low=(.070+.17*surf*surf+.07*fil+.06*inter)*p.veil*smooth((y-.49)/.26)*(1-smooth((u-.38)/.45));light=light*.68+low;}
         }
         if((drifting||tight)&&p.gutter>.001){
@@ -217,7 +233,7 @@
           p.dx+=p.vx*dt;p.dy+=p.vy*dt;
           if(Math.abs(p.dx)+Math.abs(p.dy)+Math.abs(p.vx)+Math.abs(p.vy)<.16)p.dx=p.dy=p.vx=p.vy=0;
         }else if(forced||moving<=0){p.dx=p.dy=p.vx=p.vy=0}
-        light=clamp(light,0,finish?.46:.43);
+        light=clamp(light,0,finish?.46:.59);
         p.heat=forced?light:light+(p.heat-light)*(light>p.heat?.38:.84);
         if(p.heat<.014)continue;
         pools[p.lane*64+Math.min(63,Math.floor(p.heat*63))].push(p);
@@ -307,13 +323,18 @@
       const start=performance.now();paint(now);const cost=performance.now()-start;
       renderCost=renderCost?renderCost*.88+cost*.12:cost;
     }
-    request=requestAnimationFrame(tick);
+    if(finish||mouse.on||moving>0||pulses.length||trail.length||tint.some((n,i)=>Math.abs(n-schemes[target][i])>1)){
+      request=requestAnimationFrame(tick);
+    }else{paint(now,true)}
+  }
+  function start(){
+    if(!request&&running&&!document.hidden&&!detached&&!reduced.matches)request=requestAnimationFrame(tick);
   }
   function cycle(){
     if(request)cancelAnimationFrame(request);request=0;
     if(!running||document.hidden||detached)return;
     if(reduced.matches){paint(performance.now(),true);return}
-    request=requestAnimationFrame(tick);
+    start();
   }
   function point(e){
     if(reduced.matches||!running||detached||e.pointerType==='touch'&&e.type==='pointermove')return;
@@ -324,16 +345,16 @@
        if(trail.length>5)trail.shift();
     }
     mouse.x=e.clientX-b.left;mouse.y=e.clientY-b.top;mouse.on=true;
-    mouse.touch=e.pointerType==='touch'?performance.now()+460:0;moving=40;
+    mouse.touch=e.pointerType==='touch'?performance.now()+460:0;moving=40;start();
   }
-  function away(){if(!mouse.touch)mouse.on=false}
+  function away(){if(!mouse.touch){mouse.on=false;start()}}
   function ripple(e){
     if(reduced.matches||!running||detached)return;
     if(e?.target?.closest?.('a,button,input,textarea,select'))return;
     if(e&&Number.isFinite(e.clientX))point(e);
     else{mouse.x=center.x;mouse.y=center.y;mouse.on=false}
     pulses.push({x:mouse.x,y:mouse.y,stamp:performance.now()});if(pulses.length>3)pulses.shift();
-    counter++;moving=40;
+    counter++;moving=40;start();
   }
   root.addEventListener('pointermove',point,{passive:true});
   root.addEventListener('pointerleave',away);root.addEventListener('pointercancel',away);
@@ -345,7 +366,7 @@
   ro?.observe(root);if(!ro)window.addEventListener('resize',resize);
   const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{running=entries[entries.length-1].isIntersecting;cycle()}):null;
   resize();io?.observe(root);if(!io){running=true;cycle()}
-  return {recolor(i){target=i%schemes.length;if(reduced.matches)paint(performance.now(),true)},
+  return {recolor(i){target=i%schemes.length;if(reduced.matches)paint(performance.now(),true);else start()},
     pulse:ripple,refresh(){palette();paint(performance.now(),true)},
     suspend(yes){detached=yes;if(yes){mouse.on=false;mouse.touch=0;cursor.on=false;cursor.power=0;trail.length=pulses.length=0}cycle()}};
  }
