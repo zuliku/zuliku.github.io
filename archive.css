@@ -186,3 +186,38 @@
  #work #collection.gallery [data-key="bering"] .poster .runtime{right:10px;bottom:10px;padding:5px 8px;gap:4px;font-size:12px}
  #work #collection.gallery [data-key="bering"] .poster .runtime .icon{width:11px;height:11px}
 }
+
+/* Project colophon: a single printed rule before the existing two-column
+   introduction. Its short ink registration picks up a hue from the work,
+   not a new label. All media and the sticky control bar remain untouched. */
+#detail .bodycopy{
+ --print-gap:clamp(11px,1.15vw,17px);
+ --copy-leading:clamp(24px,3.2vw,47px);
+ --print-tone:var(--print-light,var(--signal));
+}
+html[data-light=off] #detail .bodycopy{--print-tone:var(--print-dark,var(--signal))}
+#detail #viewer[data-id="latent"]+.bodycopy{--print-light:#976324;--print-dark:#dfb56d}
+#detail #viewer[data-id="hello"]+.bodycopy{--print-light:#356f5f;--print-dark:#84bda7}
+#detail #viewer[data-id="valley"]+.bodycopy{--print-light:#a57936;--print-dark:#e1bc76}
+#detail #viewer[data-id="train"]+.bodycopy{--print-light:#416f9d;--print-dark:#8eafd4}
+#detail #viewer[data-id="snow"]+.bodycopy{--print-light:#a95e45;--print-dark:#df9c82}
+#detail #viewer[data-id="nova"]+.bodycopy{--print-light:#7351a8;--print-dark:#b49ce7}
+#detail #viewer[data-id="luma"]+.bodycopy{--print-light:#426978;--print-dark:#8cbcc6}
+#detail #viewer[data-id="classflow"]+.bodycopy{--print-light:#b16e4d;--print-dark:#e5a17a}
+#detail #viewer[data-id="moji"]+.bodycopy{--print-light:#456957;--print-dark:#a2c1aa}
+#detail #viewer[data-id="bering"]+.bodycopy{--print-light:#37618c;--print-dark:#8caed5}
+#detail #viewer[data-id="photo"]+.bodycopy{--print-light:#777648;--print-dark:#c7c18a}
+#detail .bodycopy .copyColumns{position:relative;padding-block-start:var(--print-gap)}
+#detail .bodycopy .copyColumns::before,#detail .bodycopy .copyColumns::after{
+ content:"";position:absolute;inset-block-start:0;inset-inline-start:0;pointer-events:none
+}
+#detail .bodycopy .copyColumns::before{width:100%;height:1px;background:var(--plate)}
+#detail .bodycopy .copyColumns::after{width:clamp(28px,3.3vw,47px);height:3px;background:var(--print-tone)}
+/* An absent control hint already leaves a leading gutter under the media.
+   Retain it precisely, so the print rule cannot touch the player. */
+#detail .bodycopy .tip:empty+.copyColumns{padding-block-start:calc(var(--copy-leading) + var(--print-gap))}
+#detail .bodycopy .tip:empty+.copyColumns::before,#detail .bodycopy .tip:empty+.copyColumns::after{inset-block-start:var(--copy-leading)}
+@media(max-width:720px){#detail .bodycopy{--print-gap:11px}}
+@media(forced-colors:active){
+ #detail .bodycopy .copyColumns::before,#detail .bodycopy .copyColumns::after{background:CanvasText}
+}
