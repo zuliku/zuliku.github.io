@@ -136,3 +136,32 @@
  #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) [data-key="bering"] .poster > img{width:88%;height:100%;inset:0 6%;object-fit:cover;object-position:50% 18%;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
  #work #collection.gallery:has(>.itemSlot:nth-child(3):last-child) [data-key="bering"]:hover .poster > img{transform:none}
 }
+
+/* The complete exhibition follows the work's own proportions, rather than
+   forcing every medium into identical cards. The smaller filtered collections
+   and narrow screens retain their familiar geometry; source order stays intact. */
+@media(min-width:1121px){
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child){
+  grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;
+ }
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot{grid-column:span 6;align-self:end}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:is(:nth-child(1),:nth-child(9)){grid-column:span 7}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:is(:nth-child(2),:nth-child(8)){grid-column:span 5}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(10)){grid-column:span 4}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(11){grid-column:span 8}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child) .poster{border-radius:clamp(10px,1vw,18px)}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:is(:nth-child(1),:nth-child(4),:nth-child(6)) .poster{aspect-ratio:1.78}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(2) .poster{aspect-ratio:1.40}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:is(:nth-child(3),:nth-child(5)) .poster{aspect-ratio:1.42}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(7) .poster{aspect-ratio:1.56}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(8) .poster{aspect-ratio:1.30}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(9) .poster{aspect-ratio:1.83}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(10) .poster{aspect-ratio:.82;background:radial-gradient(ellipse at 50% 48%,#0b3a51,#092b40 86%)}
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child)>.itemSlot:nth-child(11) .poster{aspect-ratio:1.75}
+ /* The original geographic cover is a portrait, not a landscape crop:
+    keep its question, two dated islands, flag markers and signature intact. */
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child) [data-key="bering"] .poster>img{
+  inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none
+ }
+ #work #collection.gallery:has(>.itemSlot:nth-child(11):last-child) [data-key="bering"]:hover .poster>img{transform:none}
+}

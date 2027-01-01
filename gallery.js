@@ -387,9 +387,16 @@ const flights=new Set();
 const posterDimensions={"latent":[960,540,[480,720]],"hello":[1920,1080,[480,960]],"valley":[1440,860,[480,960]],"train":[1920,868,[480,960]],"snow":[1536,864,[480,960]],"nova":[1280,720,[480,960]],"luma":[1800,1149,[480,960]],"classflow":[512,512,[]],"moji":[1456,1800,[480,960]],"bering":[810,1440,[480]],"photo":[1200,750,[480,960]]};
 function posterSizes(index,count){
  if(view==='rows')return 'auto, (max-width:710px) 16vw, (max-width:1100px) 84px, 130px';
- const small=count===3||(count===11&&index>=2&&index<=4),wide=count%2===1&&index===count-1;
- // Lazy auto sizes follows the rendered slot; older browsers use the same gallery breakpoints.
- return 'auto, (max-width:720px) 88vw, (max-width:1120px) '+(wide?'88vw':'42vw')+', '+(small?'(max-width:2200px) 27vw, 580px':wide&&count!==11?'(max-width:2200px) 88vw, 1940px':'(max-width:2200px) 42vw, 910px');
+ const wide=count%2===1&&index===count-1;
+ // The full exhibition has 7/5, 4/4/4, 6/6, 5/7, and 4/8 columns.
+ // Lazy auto sizes follows the actual slot; conservative width fallbacks
+ // keep the right derivative on browsers without lazy auto sizing.
+ if(count===11){
+   const vw=[50,35,27,27,27,42,42,35,50,27,57],limit=[1110,780,610,610,610,945,945,780,1110,610,1280];
+   return 'auto, (max-width:720px) 88vw, (max-width:1120px) '+(wide?'88vw':'42vw')+', (max-width:2200px) '+vw[index]+'vw, '+limit[index]+'px';
+ }
+ const small=count===3;
+ return 'auto, (max-width:720px) 88vw, (max-width:1120px) '+(wide?'88vw':'42vw')+', '+(small?'(max-width:2200px) 27vw, 580px':wide?'(max-width:2200px) 88vw, 1940px':'(max-width:2200px) 42vw, 910px');
 }
 function cardPoster(p,index,count){
  const entry=posterDimensions[p.id];if(!entry)return '';

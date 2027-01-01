@@ -693,3 +693,43 @@ footer>a:last-child{color:#dce2eb}
  #about .links a{min-height:54px}
  footer{font-size:12px;gap:8px;padding-block:20px 25px}
 }
+
+
+/* Closing colophon: a restrained print registration echoes the cover. The
+   actual signature replaces the second plain display name, not another card. */
+#about{
+ --colophon-paper:#f5f1e5;--colophon-muted:#b9c7e9;
+ grid-template-columns:minmax(0,.81fr) minmax(0,1fr);gap:clamp(52px,8.1vw,142px);
+ min-height:clamp(420px,calc(100svh - 180px),650px);
+}
+#about h2{
+ display:flex;align-items:center;gap:clamp(12px,1.35vw,22px);margin:0 0 clamp(20px,2.25vw,34px);
+ padding-bottom:clamp(13px,1.45vw,24px);border-bottom:1px solid #a4b6cf36;color:#d4d0c3;letter-spacing:.045em;
+}
+#about h2::before{
+ content:"";width:clamp(33px,3.45vw,55px);height:clamp(19px,2.0vw,31px);flex:none;
+ background:linear-gradient(#d57450,#d57450) left bottom/30% 13% no-repeat,#29499e;
+}
+#about .aboutName{font-size:clamp(52px,5.2vw,90px);font-weight:560;color:var(--colophon-paper);letter-spacing:-.043em}
+#about .aboutAlias{position:relative;width:clamp(133px,14.0vw,216px);color:var(--colophon-muted);margin:clamp(15px,1.5vw,23px) 0 0 .02em}
+#about .aboutSignature{display:block;width:100%;height:auto;aspect-ratio:1034/312}
+#about .aboutAliasText{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#about .bio{padding-top:clamp(35px,3.5vw,58px)}
+#about .bio p{color:#e9e5dc}
+#about .bio p+p{color:#b6b9c0}
+#about .links a .icon{color:#a2afd0}
+#about .links a:is(:hover,:focus-visible){border-color:#d57450;color:var(--colophon-paper)}
+#about .links a:is(:hover,:focus-visible) .icon{color:#e6a286}
+@media(max-width:860px){
+ #about{grid-template-columns:minmax(0,1fr);gap:clamp(25px,5vw,45px);min-height:0}
+ #about h2{margin-bottom:20px;padding-bottom:15px;gap:13px}
+ #about .aboutName{font-size:clamp(45px,9vw,67px)}
+ #about .aboutAlias{width:clamp(120px,32vw,168px);margin-top:16px}
+ #about .bio{padding-top:0}
+}
+@media(forced-colors:active){
+ #about h2::before{background:CanvasText;forced-color-adjust:none}
+ #about .aboutName,#about .aboutAlias{color:CanvasText}
+ #about .aboutSignature{display:none}
+ #about .aboutAliasText{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+}
