@@ -23,7 +23,7 @@ function showTile(el,i){
  tiles.observe(el);
 }
 if(tiles&&!reduce.matches){
- for(const el of all('.indexhead,#filters,#about .bio,#about .lightbox'))tiles.observe(el);
+ for(const el of all('.indexhead,#filters,#about .bio,#about .aboutIdentity'))tiles.observe(el);
 }
 
 /* The three works share a single live surface. During a change, only a coarse

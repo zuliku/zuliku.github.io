@@ -100,9 +100,9 @@
            const q=ease(1-rr/reach)*pointer.power,k=q/rr;
            // A gentle curl rather than a hard repulsion ring. Drag velocity
            // advects the textile, and local uplift modifies actual depth.
-           tx+=(dx*.24-dy*.31)*reach*k+pointer.vx*.072*q;
-           ty+=(dy*.24+dx*.31)*reach*k+pointer.vy*.072*q;
-           th+=(layer?.29:.45)*q;heat+=q*.70;
+           tx+=(dx*.15-dy*.19)*reach*k+pointer.vx*.046*q;
+           ty+=(dy*.15+dx*.19)*reach*k+pointer.vy*.046*q;
+           th+=(layer?.15:.25)*q;heat+=q*.56;
          }
        }
        for(const w of waves){
@@ -131,15 +131,25 @@
        const sheen=spec*spec*spec;
        const shade=clamp(.15+.47*diffuse+.18*near+.12*glint+.11*sheen+.15*heat);
        p.color=round(shade*63);
-       p.alpha=clamp(edge*(layer?(dark?.13+.25*near:.11+.23*near):(dark?.39+.46*diffuse+.12*near:.38+.39*diffuse+.13*near))+.17*heat);
-       p.radius=S*(layer?.0085:.0125)*persp*(.75+.54*diffuse+.34*near+.34*heat+(r>.97?.12:0));
-       p.radius=max(.45,p.radius);
+       p.alpha=clamp(edge*(layer?(dark?.13+.25*near:.11+.23*near):(dark?.39+.46*diffuse+.12*near:.38+.39*diffuse+.13*near))+ .13*heat);
+       p.radius=S*(layer?.0085:.0125)*persp*(.75+.54*diffuse+.34*near+ .26*heat+(r>.97?.12:0));
+       p.radius=max(.45,p.radius);p.energy=heat;
      }
      points.sort((a,b)=>a.depth-b.depth);
      for(const p of points){
        const r=p.radius;
        if(p.x+r<0||p.y+r<0||p.x-r>W||p.y-r>H)continue;
-       g.fillStyle=ink[p.color];g.globalAlpha=p.alpha;
+       g.fillStyle=ink[p.color];
+       // At a moving crest, a rare little afterglow follows the bead. It
+       // expires with its motion and never adds ornament to the static view.
+       if(!p.layer&&p.r>.86&&p.energy>.17&&r>1.15){
+         const dx=clamp(p.vx*1.4,-r*2.3,r*2.3),dy=clamp(p.vy*1.4-p.vh*S*.65,-r*2.3,r*2.3);
+         if(abs(dx)+abs(dy)>r*.65){
+           g.globalAlpha=p.alpha*.14*clamp(p.energy/.42);g.beginPath();
+           g.arc(p.x-dx,p.y-dy,max(.42,r*.39),0,2*PI);g.fill();
+         }
+       }
+       g.globalAlpha=p.alpha;
        g.beginPath();g.arc(p.x,p.y,r,0,2*PI);g.fill();
        // A restrained glint on a few close, well-lit grains suggests light
        // catching each tiny bead instead of indiscriminate full-canvas glow.

@@ -27,19 +27,18 @@
 <link rel="preload" as="font" href="fonts/manrope.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=matrix5">
 <script>try{if(localStorage.getItem('zuliku-light')==='off')document.documentElement.dataset.light='off'}catch{}</script>
-<link rel="stylesheet" href="studio.css?v=drift33">
+<link rel="stylesheet" href="studio.css?v=quiet34">
 <link rel="stylesheet" href="archive.css?v=screen30">
-<script src="matrix.js?v=meter22" defer></script>
-<script src="studio.js?v=access31" defer></script>
+<script src="matrix.js?v=quiet34" defer></script>
+<script src="studio.js?v=quiet34" defer></script>
 <script src="harbor/harbor.js?v=matrix5" defer></script>
 <script src="tide.js?v=orbit21" defer></script>
-<script src="creation.js?v=drift33" defer></script>
+<script src="creation.js?v=quiet34" defer></script>
 <script src="works.js?v=matrix5" defer></script>
-<script src="gallery.js?v=drift33" defer></script>
+<script src="gallery.js?v=quiet34" defer></script>
 <noscript><style>
- #light,#showReel,.selector,#wave,#echo,#meter,#blink,#shore,#outro,#filters,.modes,#collection,.lightbox,#art .loadingArt{display:none!important}
+ #light,#showReel,.selector,#wave,#echo,#meter,#blink,#shore,#outro,#filters,.modes,#collection,#art .loadingArt{display:none!important}
  #art .sceneless{width:100%;height:auto;border-radius:20px;object-fit:cover}
- #about{grid-template-columns:minmax(0,1fr)}
  .plainWorks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5vw;list-style:none;margin:2rem auto 0;padding:0}
  .plainWorks li{border-top:1px solid var(--plate)}.plainWorks a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;font-weight:600}.plainWorks small{font-size:12px;color:var(--soft);font-weight:450;white-space:nowrap}
  @media(max-width:720px){.plainWorks{grid-template-columns:1fr}}
@@ -130,23 +129,19 @@
  </noscript>
 </section>
 <canvas id="shore" aria-hidden="true"></canvas>
-<section id="about">
+<section id="about" aria-labelledby="aboutTitle">
  <canvas aria-hidden="true" id="outro"></canvas>
+ <div class="aboutIdentity">
+  <h2 id="aboutTitle">关于我</h2>
+  <p class="aboutName">叶铭伟</p>
+  <span class="aboutAlias">zuliku</span>
+ </div>
  <div class="bio">
-  <h2>关于我</h2>
   <p>我在江西农业大学读农林经济管理，喜欢摄影，也在公众号分享 AI 产品体验。</p>
   <p>我把等待胶片显影的心情，写进了《潜影》。</p>
-  <div class="links"><a href="https://github.com/zuliku" rel="noopener noreferrer" target="_blank">GitHub<svg class="icon"><use href="#launch"/></svg></a><a href="https://zuliku-photo.ymw20060723.chatgpt.site" rel="noopener noreferrer" target="_blank">摄影札记<svg class="icon"><use href="#launch"/></svg></a></div>
- </div>
- <div class="lightbox">
-  <div class="panel" role="group" aria-label="互动点阵画板">
-    <canvas id="panel" width="840" height="330" role="button" tabindex="0" aria-label="点阵画板。按空格或回车切换图案，也可使用下方的涂鸦按钮。"></canvas>
-    <div class="panelFoot"><span id="panelInfo" aria-live="polite">签名</span><span class="panelLED" aria-hidden="true"></span></div>
-  </div>
-  <div class="panelPads" role="group" aria-label="点阵图案">
-   <button data-sign="0" aria-pressed="true">签名</button><button data-sign="1" aria-pressed="false">小横</button><button data-sign="2" aria-pressed="false">心跳</button><button data-sign="3" aria-pressed="false">涂鸦</button>
-   <button id="wipe" aria-label="清空涂鸦" title="清空涂鸦" hidden>清空</button>
-   <a id="saveArt" download="zuliku-pixels.png" aria-label="保存点阵图案" title="保存点阵图案"><svg class="icon"><use href="#saveIcon"/></svg></a>
+  <div class="links" role="group" aria-label="更多关于我">
+   <a href="https://github.com/zuliku" rel="noopener noreferrer" target="_blank"><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#launch"/></svg></a>
+   <a href="https://zuliku-photo.ymw20060723.chatgpt.site" rel="noopener noreferrer" target="_blank"><span>摄影札记</span><svg class="icon" aria-hidden="true"><use href="#launch"/></svg></a>
   </div>
  </div>
 </section>
