@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f5">
 <title>zuliku — 叶铭伟的 AI 作品集</title>
-<meta name="description" content="叶铭伟和 AI Agent 一起做的游戏、三维动画、互动网站和软件。走进回湾码头、点亮圣诞小镇，也可以留下自己的手写信。">
+<meta name="description" content="叶铭伟的个人作品集。和 AI Agent 一起做游戏、三维动画、互动网站和软件，部分作品可以直接试玩。">
 <link rel="canonical" href="https://zuliku.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="叶铭伟的 AI 作品集 · zuliku">
-<meta property="og:description" content="走进《潜影》的回湾码头，接住颜文字打来的最后一球，或给想念的人写一张手写纸笺。">
+<meta property="og:description" content="试玩游戏、看动画，也可以在墨记里写一张自己的纸笺。">
 <meta property="og:url" content="https://zuliku.github.io/">
 <meta property="og:image" content="https://zuliku.github.io/assets/portfolio-share.jpg?v=print38">
-<meta property="og:image:alt" content="叶铭伟 / zuliku 的手写彩色拼贴作品集">
+<meta property="og:image:alt" content="叶铭伟作品集的手写拼贴封面">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -29,11 +29,12 @@
 <link rel="stylesheet" href="studio.css?v=exhibit39">
 <link rel="stylesheet" href="archive.css?v=colophon41">
 <link rel="stylesheet" href="hero.css?v=print38">
+<link rel="stylesheet" href="honors.css?v=folio42">
 <script src="matrix.js?v=print38" defer></script>
 <script src="studio.js?v=collage37" defer></script>
 <script src="shore.js?v=print38" defer></script>
-<script src="works.js?v=matrix5" defer></script>
-<script src="gallery.js?v=map40" defer></script>
+<script src="works.js?v=copy42" defer></script>
+<script src="gallery.js?v=copy42" defer></script>
 <noscript><style>
  #light,#showReel,#meter,#shore,#outro,#filters,.modes,#collection{display:none!important}
  .plainWorks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5vw;list-style:none;margin:2rem auto 0;padding:0}
@@ -41,6 +42,7 @@
  @media(max-width:720px){.plainWorks{grid-template-columns:1fr}}
 </style></noscript>
 <script src="hero.js?v=print38" defer></script>
+<script src="honors.js?v=folio42" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -73,7 +75,7 @@
     <rect x="257" y="355" width="1034" height="312" fill="currentColor" mask="url(#ink)"/>
    </svg>
   </a>
-  <nav aria-label="主导航"><a href="#work">作品集</a><a href="#about">关于我</a><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a><button id="light" aria-pressed="false" aria-label="切换深色模式" title="切换深色模式"><svg class="icon"><use href="#moon"/></svg><svg class="icon"><use href="#day"/></svg></button></nav>
+  <nav aria-label="主导航"><a href="#work">作品集</a><a href="#honors">荣誉</a><a href="#about">关于我</a><a href="https://github.com/zuliku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a><button id="light" aria-pressed="false" aria-label="切换深色模式" title="切换深色模式"><svg class="icon"><use href="#moon"/></svg><svg class="icon"><use href="#day"/></svg></button></nav>
  </header>
  <div class="landing">
   <div class="story">
@@ -100,7 +102,7 @@
 </svg>
    </h1>
    <div class="heroFoot">
-    <p class="heroDescription">用 AI Agent 创作游戏、影像与交互。</p>
+    <p class="heroDescription">和 AI Agent 一起做游戏、动画和小工具。</p>
     <div class="heroActions"><a class="pill dark" href="#work"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg>查看作品</a><button id="showReel" aria-haspopup="dialog"><span class="teaser" aria-hidden="true"><svg class="icon"><use href="#play"/></svg></span>集锦</button></div>
    </div>
   </div>
@@ -110,9 +112,9 @@
 <section id="work">
  <div class="indexhead"><h2>精选作品<sup id="total"></sup></h2><div class="modes"><button aria-label="画廊视图" aria-pressed="true" data-mode="gallery"><svg class="icon"><use href="#grid"/></svg></button><button aria-label="列表视图" aria-pressed="false" data-mode="rows"><svg class="icon"><use href="#list"/></svg></button></div></div>
  <div id="filters" role="group" aria-label="按作品类型筛选"></div>
- <div id="collection" class="gallery" aria-label="项目列表"></div>
+ <div id="collection" class="gallery" aria-label="作品列表"></div>
  <noscript>
-  <p>开启 JavaScript 可体验互动。也可以直接查看以下作品预览。</p>
+  <p>开启 JavaScript 后可以试玩。下面的作品预览无需脚本也能看。</p>
   <ul class="plainWorks">
    <li><a href="assets/latent.mp4">潜影 · 回湾纪事 <small>实机影像 ↗</small></a></li>
    <li><a href="assets/hello.mp4">HELLO, WORLD! · 轮到你了 <small>动画选段 ↗</small></a></li>
@@ -128,6 +130,45 @@
   </ul>
  </noscript>
 </section>
+<section id="honors" aria-labelledby="honorTitle">
+ <div class="honorInner">
+  <div class="honorHeading">
+   <div class="honorRegistration" aria-hidden="true"><span></span><span></span><span></span></div>
+   <h2 id="honorTitle">荣誉档案</h2>
+   <p id="honorStatus">证书整理中，稍后收录。</p>
+  </div>
+  <div class="honorArchive">
+   <figure id="honorEmpty" class="honorEmpty" aria-hidden="true">
+    <svg class="honorFolio" viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg">
+     <defs>
+      <pattern id="folioGrid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.15" fill="currentColor"/></pattern>
+      <pattern id="folioGrain" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="5" r=".32" fill="#443c2d" opacity=".38"/><circle cx="5" cy="2" r=".34" fill="#443c2d" opacity=".22"/></pattern>
+     </defs>
+     <path class="folioShadow" d="M73 94 541 57 626 315 156 367Z"/>
+     <path class="folioRust" d="M80 66 517 75 620 318 178 359Z"/>
+     <path class="folioBlue" d="M40 122 479 33 609 283 171 368Z"/>
+     <path class="folioBlueFacet" d="M40 122 171 368 245 298 119 100Z"/>
+     <path class="folioGrid" d="M40 122 479 33 609 283 171 368Z" fill="url(#folioGrid)"/>
+     <g class="folioPaper">
+      <path class="folioPaperShadow" d="M141 80 532 56 553 289 161 317Z" transform="translate(5 9)"/>
+      <path class="folioSheet" d="M141 80 532 56 553 289 161 317Z"/>
+      <path d="M141 80 532 56 553 289 161 317Z" fill="url(#folioGrain)" opacity=".62"/>
+      <path class="folioImprint" fill="none" d="M166 100 511 78 529 266 182 290ZM179 113 499 93 515 254 194 277Z"/>
+      <path class="folioFold" d="M492 59 532 56 536 100Z"/>
+      <g class="folioSeal" transform="translate(354 181) rotate(-4)">
+       <circle r="31" fill="none" stroke="currentColor" stroke-width="2"/><circle r="25" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1 4"/>
+       <g fill="currentColor"><circle cx="-10" cy="-10" r="2.5"/><circle cx="0" cy="-10" r="2.5"/><circle cx="10" cy="-10" r="2.5"/><circle cx="-10" cy="0" r="2.5"/><circle cx="0" cy="0" r="2.5"/><circle cx="10" cy="0" r="2.5"/><circle cx="-10" cy="10" r="2.5"/><circle cx="0" cy="10" r="2.5"/><circle cx="10" cy="10" r="2.5"/></g>
+      </g>
+     </g>
+     <path class="folioRust" d="M516 267 562 257 577 296 527 307Z"/>
+     <path class="folioClip" d="M122 324 197 319 208 339 133 344Z"/>
+    </svg>
+   </figure>
+   <div id="honorCollection" class="honorCollection" hidden></div>
+  </div>
+ </div>
+ <script id="honorData" type="application/json">[]</script>
+</section>
 <canvas id="shore" aria-hidden="true"></canvas>
 <section id="about" aria-labelledby="aboutTitle">
  <canvas aria-hidden="true" id="outro"></canvas>
@@ -137,7 +178,7 @@
   <span class="aboutAlias"><span class="aboutAliasText">zuliku</span><svg class="aboutSignature" viewBox="257 355 1034 312" aria-hidden="true" focusable="false"><rect x="257" y="355" width="1034" height="312" fill="currentColor" mask="url(#ink)"/></svg></span>
  </div>
  <div class="bio">
-  <p>我在江西农业大学读农林经济管理，喜欢摄影，也在公众号分享 AI 产品体验。</p>
+  <p>我在江西农业大学读农林经济管理，喜欢拍照，也在公众号聊自己用过的 AI 产品。</p>
   <p>我把等待胶片显影的心情，写进了《潜影》。</p>
   <div class="links" role="group" aria-label="更多关于我">
    <a href="https://github.com/zuliku" rel="noopener noreferrer" target="_blank"><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#launch"/></svg></a>
@@ -149,9 +190,17 @@
 <nav id="sectionTrack" aria-label="页面章节" data-section="home" hidden>
  <a href="#home" aria-label="首页"><i aria-hidden="true"></i><span aria-hidden="true">首页</span></a>
  <a href="#work" aria-label="精选作品"><i aria-hidden="true"></i><span aria-hidden="true">作品</span></a>
+ <a href="#honors" aria-label="荣誉档案"><i aria-hidden="true"></i><span aria-hidden="true">荣誉</span></a>
  <a href="#about" aria-label="关于我"><i aria-hidden="true"></i><span aria-hidden="true">关于</span></a>
 </nav>
 <footer><span>© 2027 叶铭伟</span><a href="#home">回到顶部<svg class="icon"><use href="#return"/></svg></a></footer>
+<dialog id="honorViewer" aria-labelledby="honorViewerTitle">
+ <div class="honorViewerHead">
+  <div><h2 id="honorViewerTitle"></h2><p id="honorViewerMeta"></p></div>
+  <button type="button" id="honorClose" aria-label="关闭证书"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+ </div>
+ <div class="honorViewerImage"><img alt="" id="honorImage"></div>
+</dialog>
 <dialog id="detail" aria-labelledby="detailTitle">
  <div class="shell">
   <div class="pin">
@@ -164,7 +213,7 @@
 <dialog id="reel" aria-labelledby="reelName">
  <div class="cinema">
   <div class="topReel"><h2 id="reelName">作品集锦</h2><small>00:29 · 静音</small><button id="endReel" aria-label="关闭集锦" title="关闭 (Esc)"><svg class="icon"><use href="#close"/></svg></button></div>
-  <div class="reelScreen"><video playsinline muted controls preload="none" data-poster="assets/showreel-poster.webp" id="montage" aria-label="六部作品静音混剪"></video><img id="reelPoster" alt="" aria-hidden="true" hidden fetchpriority="low"></div>
+  <div class="reelScreen"><video playsinline muted controls preload="none" data-poster="assets/showreel-poster.webp" id="montage" aria-label="六件作品的静音集锦"></video><img id="reelPoster" alt="" aria-hidden="true" hidden fetchpriority="low"></div>
   <div class="reelFoot">
    <div class="sequences" role="group" aria-label="跳转到片段"></div>
    <a id="atTime" href="#/work/latent"><span>潜影 · 回湾纪事</span><svg class="icon"><use href="#launch"/></svg></a>

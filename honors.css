@@ -1,0 +1,79 @@
+/* Honors: a quiet, paper-built folio before the final colophon. */
+#honors{
+ --folio-blue:#29499e;--folio-rust:#d57450;--folio-paper:#e9e1c9;--folio-rule:#917e595f;
+ --folio-bg:#efede3;--folio-ink:#282922;--folio-soft:#62635b;
+ position:relative;isolation:isolate;padding:clamp(55px,6.3vw,112px) var(--pad) clamp(53px,6vw,106px);
+ color:var(--folio-ink);background:var(--folio-bg);overflow:clip;
+}
+html[data-light=off] #honors{
+ --folio-blue:#3659ad;--folio-rust:#c56d4f;--folio-paper:#dcd3b9;--folio-rule:#9c885f75;
+ --folio-bg:#171c25;--folio-ink:#f4efe4;--folio-soft:#b8c0cd;
+}
+#honors::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle, currentColor 1px, transparent 1.45px) 0 0/12px 12px;
+ opacity:.10;mask-image:linear-gradient(105deg,transparent 12%,#000 86%);
+}
+.honorInner{max-width:1580px;margin:auto;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(32px,7vw,124px);align-items:center}
+.honorHeading{min-width:0;position:relative;padding-block:clamp(8px,1vw,20px)}
+.honorRegistration{display:flex;gap:5px;align-items:center;margin-bottom:clamp(23px,3.3vw,54px);height:8px}
+.honorRegistration span:nth-child(1){width:38px;height:8px;background:var(--folio-blue)}
+.honorRegistration span:nth-child(2){width:12px;height:8px;background:var(--folio-rust)}
+.honorRegistration span:nth-child(3){width:8px;height:8px;border:1px solid currentColor;opacity:.6}
+#honorTitle{font-weight:650;font-size:clamp(45px,6vw,96px);line-height:1.05;letter-spacing:-.075em}
+#honorStatus{margin-top:clamp(18px,2.35vw,36px);color:var(--folio-soft);font-size:clamp(15px,1.25vw,20px);line-height:1.7}
+.honorArchive{min-width:0}
+.honorEmpty{margin:0;max-width:680px;margin-inline:auto}
+.honorFolio{display:block;width:100%;height:auto;overflow:visible}
+.folioShadow{fill:#271f1b;opacity:.13;transform:translate(5px,8px)}
+.folioRust{fill:var(--folio-rust)}
+.folioBlue{fill:var(--folio-blue)}
+.folioBlueFacet{fill:#101b42;opacity:.17}
+.folioGrid{color:#e9e0cb;opacity:.25}
+.folioPaperShadow{fill:#181b24;opacity:.24}
+.folioSheet{fill:var(--folio-paper)}
+.folioFold{fill:#c5b99b}
+.folioImprint{stroke:var(--folio-rule);stroke-width:.9}
+.folioSeal{color:#918265;opacity:.56}
+.folioClip{fill:#ddd4ba}
+.folioPaper{transform-origin:52% 48%;transition:transform 500ms var(--curve)}
+@media(hover:hover) and (pointer:fine){.honorEmpty:hover .folioPaper{transform:translate(-3px,-5px) rotate(-.65deg)}}
+.honorCollection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.7vw,44px)}
+.honorCard{display:block;min-width:0;color:inherit;outline-offset:5px}
+.honorMount{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1.33;background:var(--folio-blue);padding:clamp(14px,1.9vw,30px);overflow:hidden;transition:transform .35s var(--curve)}
+.honorCard:nth-child(3n+2) .honorMount{background:var(--folio-rust)}
+.honorCard:nth-child(3n+3) .honorMount{background:#5c6f70}
+.honorMount::before{content:"";position:absolute;inset:8px;z-index:-1;background:radial-gradient(#fff5 1px,transparent 1.4px) 0 0/9px 9px;mask-image:linear-gradient(135deg,transparent,#000)}
+.honorMount img{width:100%;height:100%;object-fit:contain;min-height:0;display:block;filter:drop-shadow(0 5px 7px #0003);transform:rotate(-1.3deg);transition:transform .35s var(--curve)}
+.honorCard:nth-child(even) img{transform:rotate(1deg)}
+.honorCard:is(:hover,:focus-visible) .honorMount img{transform:rotate(0) scale(1.025)}
+.honorCaption{display:grid;gap:6px;margin-top:13px;border-top:1px solid color-mix(in srgb,currentColor 19%,transparent);padding-top:12px}
+.honorCaption strong{font-size:clamp(15px,1.25vw,19px);font-weight:620;line-height:1.45;overflow-wrap:anywhere}
+.honorCaption small{color:var(--folio-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#honorViewer{width:min(1040px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:clamp(16px,2.25vw,30px);border:0;border-radius:12px;background:var(--surface);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#honorViewer::backdrop{background:#080b13d9}
+.honorViewerHead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:15px}
+.honorViewerHead h2{font-size:clamp(19px,2vw,28px);line-height:1.35;overflow-wrap:anywhere}
+.honorViewerHead p{color:var(--soft);font-size:14px;margin-top:5px}
+#honorClose{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--plate);flex:none}
+.honorViewerImage{display:grid;place-items:center;background:var(--plate);padding:12px}
+#honorImage{width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 170px);object-fit:contain;display:block}
+body:has(#honorViewer[open]){overflow:hidden}
+#home nav a[href="#about"]{font-weight:550}
+#home nav a[href*="github.com"]{font-weight:750}
+@media(max-width:860px){.honorInner{grid-template-columns:1fr;gap:clamp(16px,4vw,30px)}.honorEmpty{max-width:510px}.honorRegistration{margin-bottom:23px}#honorTitle{font-size:clamp(43px,8vw,67px)}#honorStatus{margin-top:15px}}
+@media(max-width:600px){
+ #home nav{gap:clamp(8px,2.4vw,15px);font-size:13px}
+ #home nav a[href*="github.com"]{display:none}
+ .honorCollection{grid-template-columns:1fr}
+ .honorInner{gap:22px}
+ #honors{padding-block:40px 45px}
+ .honorEmpty{max-width:440px}
+}
+@media(prefers-reduced-motion:reduce){.folioPaper,.honorMount,.honorMount img{transition:none!important;transform:none!important}}
+@media(forced-colors:active){#honors::before{display:none}.honorRegistration span{background:CanvasText!important}.honorEmpty{display:none}.honorMount{border:1px solid CanvasText}.honorCaption{border-color:CanvasText}}
+/* Extend the same paper color into the scroll-bound transition to About. */
+#honors + #shore{background:#efede3}
+html[data-light=off] #honors + #shore{background:#171c25}
+#honors:has(.honorCollection:not([hidden])) .honorInner{align-items:start}
+@media(max-width:860px){#home nav a[href*="github.com"] span{display:none}}

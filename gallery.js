@@ -320,7 +320,7 @@ function letterpress(host){
        context.fillStyle=colors[selected];context.font=t.face;context.fillText(t.ch,100+t.x,y+jitter);
      }
    });
-   hint.textContent=missing.length?'「'+missing.slice(0,6).join('')+'」等字暂用系统字体。':q<Number(size.value)?'已自动缩小字号以容纳全文。':'同一个字，有三种写法。';
+   hint.textContent=missing.length?'「'+missing.slice(0,6).join('')+'」等字暂用系统字体。':q<Number(size.value)?'字比较多，字号已自动调小。':'同一个字，有三种写法。';
    canvas.setAttribute('aria-label','纸笺上的字，'+sample.value);
  }
  sample.oninput=()=>update();size.oninput=queue;
@@ -331,23 +331,23 @@ function letterpress(host){
  keep.onclick=e=>{if(!ready||!sample.value.trim()){e.preventDefault();sample.focus();return}draw();keep.href=canvas.toDataURL('image/png')};
  update();
  const enable=()=>{if(!dead){ready=true;draw()}};
- if(document.fonts?.load)Promise.all(faces.map(f=>document.fonts.load('72px '+f,'见字如面'))).then(enable).catch(()=>{enable();hint.textContent='字库加载失败，暂用系统字体。'});else enable();
+ if(document.fonts?.load)Promise.all(faces.map(f=>document.fonts.load('72px '+f,'见字如面'))).then(enable).catch(()=>{enable();hint.textContent='手写字体没能加载，暂用系统字体。'});else enable();
  unbind.push(()=>{dead=true;releasePaper()});
 }
 
 /* Each work opens in the same stage. Only the active scene is mounted. */
 const archive={
- latent:{route:'latent',play:'试玩',label:'第一格底片',movie:'实机',runtime:'00:45',tip:'举起相机，挪步露出小红旗，再调焦使两根桅杆合一。按 F 可辅助对焦。'},
- hello:{route:'cinema',play:'接球',label:'接住最后一球',movie:'动画',runtime:'00:33',tip:'把桌子向右送过 54%，接住四十年前断开的那一局。'},
- valley:{route:'valley',play:'漫游',label:'走进花海',movie:'实机',runtime:'00:12',tip:'WASD 行走，拖动环视，按 P 拍照。手机左手移动、右手环视。'},
- train:{movie:'短片',runtime:'00:15',tip:'拖动胶片，观察车灯穿过雪幕的那几帧。'},
- snow:{route:'snow',play:'点灯',label:'点亮小镇',tip:'轻触雪花，滚两颗雪球，再拍拍它叫醒小满。右上角可以写一封信。'},
- nova:{route:'nova',play:'开局',label:'开始游戏',movie:'实机',tip:'单人用 WASD 或在屏幕上拖动，轻触技能键释放招式。双人共用一副键盘。'},
- luma:{route:'luma',play:'对比',label:'蒙版对比',tip:'拖动分界线，对比两版蒙版。试试放大树隙和发丝。'},
- classflow:{route:'flow',play:'体验',label:'示例看板',tip:'选一门课，安排今天的进度。这里使用虚构数据。'},
- moji:{custom:'hand',play:'试写',label:'试写台',tip:'输入一句想写的话，调整字号和墨色，再把它存成一张纸笺。'},
- bering:{route:'bering',play:'拨动时钟',label:'跨年时钟',movie:'短片',runtime:'01:00',tip:'拖动时间，看看两座岛在什么时候分别跨入新年。'},
- photo:{custom:'contact',play:'翻阅',label:'照片集',tip:'点选底片或左右滑动浏览照片。'}
+ latent:{route:'latent',play:'试玩',label:'第一格底片',movie:'实机',runtime:'00:45',tip:'举起相机，挪到能看见小红旗的位置，再调焦让两根桅杆重合。按 F 可辅助对焦。'},
+ hello:{route:'cinema',play:'接球',label:'接住最后一球',movie:'动画',runtime:'00:33',tip:'点击“替小横传过去”，或向右拖动桌子，传出最后一球。'},
+ valley:{route:'valley',play:'漫游',label:'走进花海',movie:'实机',runtime:'00:12',tip:'WASD 移动，拖动鼠标环视，按 P 拍照。手机左侧移动、右侧拖动环视。'},
+ train:{movie:'短片',runtime:'00:15',tip:'拖动胶片条，逐帧看车灯穿过雪幕。'},
+ snow:{route:'snow',play:'点灯',label:'点亮小镇',tip:'轻触雪花，滚两颗雪球，再拍拍小满把它叫醒。右上角可以写信。'},
+ nova:{route:'nova',play:'开局',label:'开始游戏',movie:'实机',tip:'单人用 WASD 或拖动战机移动，点技能键出招。双人共用一个键盘。'},
+ luma:{route:'luma',play:'对比',label:'蒙版对比',tip:'拖动分界线对比两版蒙版，也可以放大看看树隙和发丝。'},
+ classflow:{route:'flow',play:'试用',label:'示例看板',tip:'选一门课，安排今天的进度。示例数据会在刷新后恢复。'},
+ moji:{custom:'hand',play:'试写',label:'试写台',tip:'写下想说的话，选好字号和墨色，再保存纸笺。'},
+ bering:{route:'bering',play:'拨动时钟',label:'跨年时钟',movie:'短片',runtime:'01:00',tip:'拖动时间轴，看看两座岛分别什么时候跨入新年。'},
+ photo:{custom:'contact',play:'翻阅',label:'照片集',tip:'点击缩略图或左右滑动看照片。'}
 };
 const fmt=s=>String(Math.max(0,Math.floor(s/60))).padStart(2,'0')+':'+String(Math.max(0,Math.floor(s%60))).padStart(2,'0');
 const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -684,7 +684,7 @@ function recoverScene(frame,player,p,stamp,message){
  slate.className='sceneRecovery';note.setAttribute('role','status');note.textContent=message;
  watch.className='recoverFilm';const mode=p.video?'film':p.still?.length?'still':'';
  if(mode){
-   watch.href=address(p,mode);watch.innerHTML=icon(mode==='film'?'play':'grid')+(mode==='film'?(archive[p.id].movie==='实机'?'看实机片段':'看片段'):'浏览剧照');
+   watch.href=address(p,mode);watch.innerHTML=icon(mode==='film'?'play':'grid')+(mode==='film'?(archive[p.id].movie==='实机'?'看实机片段':'观看短片'):'浏览剧照');
    watch.onclick=e=>{
      if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
      e.preventDefault();if(!detail.open||activeWork!==p||session!==stamp)return;
@@ -698,7 +698,7 @@ function recoverScene(frame,player,p,stamp,message){
 function offerValleyFilm(child,frame,player,p,stamp){
  const loading=child.getElementById('loading'),status=child.getElementById('loadtext');
  if(p.id!=='valley'||!p.video||!loading||loading.hidden||status?.textContent.trim()!=='请用开启了硬件加速的 Chrome 或 Edge 打开。')return false;
- recoverScene(frame,player,p,stamp,'当前浏览器未能启动 3D 漫游。');return true;
+ recoverScene(frame,player,p,stamp,'当前浏览器暂时无法运行 3D 漫游。');return true;
 }
 function mount(p,mode,index=0){
  cleanup();const stamp=session,player=$('.player'),a=archive[p.id];
@@ -708,7 +708,7 @@ function mount(p,mode,index=0){
  $('.tip').textContent=((mode==='live'&&a.custom!=='contact')||(mode==='film'&&p.id==='train'))?a.tip:'';
  if(mode==='live'&&a.route){
    const uri='play/'+a.route+'/index.html';pop.href=uri;
-   player.innerHTML='<img class="coverShot" alt="" src="'+path(p.poster)+'"><div class="loading" role="status">正在载入场景</div>';
+   player.innerHTML='<img class="coverShot" alt="" src="'+path(p.poster)+'"><div class="loading" role="status">正在加载作品</div>';
    const f=document.createElement('iframe');f.title=p.name+' · '+a.label;f.tabIndex=0;f.allowFullscreen=true;f.allow='fullscreen; autoplay';f.src=uri;
    let slow=0;
    f.onload=()=>{
@@ -716,7 +716,7 @@ function mount(p,mode,index=0){
     clearTimeout(slow);player.classList.remove('loadError');player.classList.add('in');
     try{
      const child=f.contentDocument,cw=f.contentWindow;
-     if(child&&/404|site not found/i.test(child.title)){recoverScene(f,player,p,stamp,'暂时无法载入场景。');return}
+     if(child&&/404|site not found/i.test(child.title)){recoverScene(f,player,p,stamp,'暂时没能加载作品。');return}
      if(!child)throw Error('Scene unavailable');
      if(p.id==='valley'&&offerValleyFilm(child,f,player,p,stamp))return;
      if(p.id==='nova')child.addEventListener('visibilitychange',()=>{
@@ -729,7 +729,7 @@ function mount(p,mode,index=0){
     }catch{player.classList.add('loadError')}
    };
    slow=setTimeout(()=>{if(!player.classList.contains('in')&&session===stamp)player.classList.add('loadError')},14000);
-   f.onerror=()=>{clearTimeout(slow);recoverScene(f,player,p,stamp,'暂时无法载入场景。')};
+   f.onerror=()=>{clearTimeout(slow);recoverScene(f,player,p,stamp,'暂时没能加载作品。')};
    unbind.push(()=>{clearTimeout(slow);f.onload=f.onerror=null});
    const help=document.createElement('a');help.className='externalFallback';help.href=uri;help.target='_blank';help.rel='noopener noreferrer';help.textContent='在新窗口打开';player.append(f,help);
  }else if(mode==='film'){
